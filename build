@@ -1,0 +1,18 @@
+#!/usr/bin/env Rscript
+### Emacs mode spec: -*- mode: R; -*-
+
+options(warn = 2)
+
+library(devtools)
+
+devtools::document()
+tar.path <- devtools::build()
+
+stopifnot(file.exists(tar.path))
+
+## robr is not attached here, so no logr_info().
+cat(sprintf("built %s\n", tar.path))
+
+if (! interactive()) {
+    quit(save = "no", status = 0)
+}

@@ -1,0 +1,22 @@
+Package: robr
+Title: Utility Functions
+Version: 0.0.2.11
+Authors@R: person("Rob", "Steele", email = "steelenator@users.noreply.github.com", role = c("aut", "cre"))
+Description: Small utility functions for R scripts and pipelines: logging with
+    levels, precondition and type checks, database helpers, reading API keys
+    from files, error handlers that can send email, reading a release number
+    from a version.txt change log, EC2 instance metadata helpers, trading
+    calendars, and performance statistics and plots.
+Depends: R (>= 4.1)
+License: MIT + file LICENSE
+Encoding: UTF-8
+Imports:
+    DBI,
+    graphics,
+    httr2,
+    parallel,
+    stats
+Suggests:
+    RMariaDB,
+    gplots
+Config/roxygen2/version: 8.1.2

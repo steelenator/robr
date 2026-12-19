@@ -1,0 +1,5 @@
+robr-0.0.2.11 2026-12-18
+
+## version.txt
+
+Public release snapshot of robr 0.0.2.11, under the MIT license.
