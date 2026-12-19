@@ -2,9 +2,17 @@
 % Please edit documentation in R/utility.R
 \name{panel_hist}
 \alias{panel_hist}
-\title{Used in \code{pairs(...)} plots to draw histograms on the diagonal.}
+\title{Histogram panel for the diagonal of a pairs plot.}
 \usage{
 panel_hist(x, ...)
+}
+\arguments{
+\item{x}{Values to histogram.}
+
+\item{...}{Passed to \code{rect()}.}
+}
+\value{
+\code{NULL}, invisibly.  Called for the drawing.
 }
 \description{
 Used in \code{pairs(...)} plots to draw histograms on the diagonal.

@@ -1,3 +1,7 @@
+#' Memory information from /proc/meminfo.
+#'
+#' @return A data frame with columns \code{name}, \code{value} and
+#'   \code{units}, one row per line of \code{/proc/meminfo}.
 #' @export
 sys_meminfo <- function()
 {
@@ -14,6 +18,14 @@ sys_meminfo <- function()
     return(result)
 }
 
+#' Block devices, from lsblk.
+#'
+#' Runs \code{lsblk --output-all --nodeps --pairs} and adds a column
+#' \code{aws.volume.id} made from \code{SERIAL}, with a dash after
+#' \code{vol}.
+#'
+#' @return A data frame with one row per device and one column per
+#'   lsblk field.
 #' @export
 sys_lsblk <- function()
 {

@@ -1,3 +1,7 @@
+robr-0.0.2.12 2026-12-19
+
+    Added roxygen2 documentation for every export and expanded the README.
+
 robr-0.0.2.11 2026-12-18
 
 ## version.txt

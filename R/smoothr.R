@@ -5,8 +5,21 @@
 ## Used so that we can treat lambda = -0 as the opposite of lambda = 0.
 LAMBDA.THRESHOLD <- 0.0001
 
-#' @export
 ## Express lambda as a fraction between -1 and 1.
+#' Convert between the two ways of giving lambda.
+#'
+#' Lambda can be a fraction, with absolute value at most 1, or a number
+#' of observations, with absolute value above 1.  Values already in the
+#' target form are left unchanged.  \code{convert_lambda()} turns a
+#' number of observations \code{n} into \code{2 / (n + 1)}, and
+#' \code{unconvert_lambda()} does the reverse.  The sign is kept, and
+#' \code{-Inf} is treated as a negative lambda near zero.
+#'
+#' @param lambda Numeric vector of lambda values.
+#'
+#' @return Lambda as a fraction, or as a number of observations.
+#' @rdname convert_lambda
+#' @export
 convert_lambda <- function(lambda)
 {
     if (getOption("warn") > 0) {
@@ -34,8 +47,9 @@ convert_lambda <- function(lambda)
     return(result)
 }
 
-#' @export
 ## Express lambda as a number of observations.
+#' @rdname convert_lambda
+#' @export
 unconvert_lambda <- function(lambda)
 {
     if (getOption("warn") > 0) {
@@ -63,6 +77,14 @@ unconvert_lambda <- function(lambda)
     return(result)
 }
 
+#' Number of terms holding a given share of exponential weights.
+#'
+#' @param lambda Lambda, as a non-negative fraction or number of
+#'   observations.
+#' @param min.frac Share of the total weight, from 0 to 1.
+#'
+#' @return The smallest number of leading weights whose share of the
+#'   infinite exponential weight sum is at least \code{min.frac}.
 #' @export
 min_exponential_filter_length <- function(lambda, min.frac = 0.99)
 {
@@ -80,6 +102,22 @@ min_exponential_filter_length <- function(lambda, min.frac = 0.99)
     ceiling(log(1 - min.frac) / log(1 - convert_lambda(lambda)))
 }
 
+#' Exponentially decaying weights.
+#'
+#' Weight \code{i} (counting from 0, most recent first) is proportional
+#' to \code{(1 - lambda)^i}.  If \code{abs(lambda)} is at most
+#' \code{lambda.threshold}, or \code{lambda} is infinite, the weights
+#' are uniform.  A negative \code{lambda} gives negative weights.
+#'
+#' @param lambda Lambda, as a fraction or a number of observations (see
+#'   \code{convert_lambda()}).
+#' @param n Number of weights.
+#' @param lambda.threshold Lambda values this close to zero count as
+#'   zero.
+#' @param normalize If \code{TRUE}, divide by the sum of the absolute
+#'   weights.
+#'
+#' @return A numeric vector of \code{n} weights.
 #' @export
 exponential_weights <- function(
     lambda, n,
@@ -120,6 +158,25 @@ exponential_weights <- function(
     return(weights)
 }
 
+#' Trailing weighted moving average.
+#'
+#' Averages each position with the positions before it, using
+#' \code{weights[1]} for the current position, \code{weights[2]} for the
+#' one before, and so on.  Leading positions with incomplete windows are
+#' \code{NA}.
+#'
+#' @param x Numeric vector or matrix; for a matrix, each column is
+#'   averaged separately.
+#' @param weights Weights, most recent first, such as from
+#'   \code{exponential_weights()}.
+#' @param na.rm Treat missing values as 0, but set the result to
+#'   \code{NA} where the observed share of \code{abs(weights)} in the
+#'   window is below \code{min.frac}.  Missing values are not otherwise
+#'   reweighted.
+#' @param inf.na Treat infinite values as missing.
+#' @param min.frac Minimum observed share of \code{abs(weights)}.
+#'
+#' @return An object like \code{x} of trailing weighted averages.
 #' @export
 moving_weighted_mean <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.frac = 0.8)
 {
@@ -259,6 +316,23 @@ moving_weighted_moments <- function(x, weights, na.rm, min.frac, min.n)
     return(result)
 }
 
+#' Trailing weighted moving standard deviation.
+#'
+#' Uses the same trailing windows and weights as
+#' \code{moving_weighted_mean()}.  With \code{na.rm = TRUE}, missing
+#' values drop out of their windows and the window is rescaled by the
+#' share of weight observed; windows with too little observed weight, or
+#' fewer than \code{min.n} observations, are \code{NA}.
+#'
+#' @param x Numeric vector or matrix.
+#' @param weights Weights, most recent first.
+#' @param na.rm Skip missing values, as described above.
+#' @param inf.na Treat infinite values as missing.
+#' @param min.frac Minimum observed share of \code{abs(weights)}.
+#' @param min.n Minimum number of observations in a window.
+#'
+#' @return An object like \code{x} of trailing weighted standard
+#'   deviations (\code{NA} throughout if fewer than two weights).
 #' @export
 moving_weighted_sd <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.frac = 0.8, min.n = 2)
 {
@@ -316,6 +390,24 @@ moving_weighted_sd <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.frac
     return(result)
 }
 
+#' Trailing weighted moving Sharpe ratio.
+#'
+#' Annualized trailing weighted mean divided by the annualized trailing
+#' weighted standard deviation, with missing values handled as in
+#' \code{moving_weighted_sd()}.  Non-finite results become 0.
+#'
+#' @param x Vector or matrix of returns, 1-centered (1 means no
+#'   change).
+#' @param weights Weights, most recent first.
+#' @param na.rm Skip missing values.
+#' @param inf.na Treat infinite values as missing.
+#' @param min.frac Minimum observed share of \code{abs(weights)}.
+#' @param use.logs Use log returns; returns of 0 or less are treated as
+#'   missing.
+#' @param periods.per.year Periods per year, such as 252 for daily data.
+#' @param min.n Minimum number of observations in a window.
+#'
+#' @return An object like \code{x} of trailing Sharpe ratios.
 #' @export
 moving_weighted_sharpe <- function(
     x, weights, na.rm = TRUE, inf.na = TRUE, min.frac = 0.8,
@@ -393,6 +485,16 @@ moving_weighted_sharpe <- function(
     return(result)
 }
 
+#' Weighted covariance and correlation.
+#'
+#' The covariance divides by \code{sum(w)}, not \code{sum(w) - 1}.
+#'
+#' @param x,y Numeric vectors of the same type and shape.
+#' @param w Weights, of the same type and shape, or \code{NULL} for
+#'   equal weights.
+#'
+#' @return The weighted covariance or correlation.
+#' @rdname weighted_covariance
 #' @export
 weighted_covariance <- function(x, y, w = NULL)
 {
@@ -414,6 +516,7 @@ weighted_covariance <- function(x, y, w = NULL)
     sum(w * (x - weighted.mean(x, w)) * (y - weighted.mean(y, w))) / sum(w)
 }
 
+#' @rdname weighted_covariance
 #' @export
 weighted_correlation <- function(x, y, w = NULL)
 {
@@ -440,17 +543,30 @@ weighted_correlation <- function(x, y, w = NULL)
 #' Moving weighted linear models.
 #'
 #' Regress y on x over trailing windows.  Missing values are handled like
-#' moving_weighted_sharpe() / moving_weighted_moments(): a cell where x or
-#' y is missing drops out of its windows (counts as 0 in the convolution),
+#' \code{moving_weighted_sd()}: a cell where x or
+#' y is missing drops out of its windows,
 #' each window's sums are divided by the share of weight observed there,
-#' and windows whose observed share of abs(weights) is below min.frac, or
-#' with fewer than min.n observations, are NA.  Windows with nothing
-#' missing keep exactly the unrenormalized arithmetic.  err and y.hat are
-#' NA where x or y is missing.
+#' and windows whose observed share of \code{abs(weights)} is below \code{min.frac}, or
+#' with fewer than \code{min.n} observations, are \code{NA}.  Windows with nothing
+#' missing keep exactly the unrenormalized arithmetic.  \code{err} and \code{y.hat} are
+#' \code{NA} where x or y is missing.
+#'
+#' @param x Numeric vector of explanatory values.
+#' @param y Numeric vector of responses, or matrix of responses with one
+#'   row per element of \code{x}.
+#' @param weights Weights, most recent first, no longer than \code{x}.
+#' @param center If \code{TRUE}, fit an intercept; otherwise fit through
+#'   the origin, and \code{alpha} is 0.
+#' @param na.rm Skip pairs where x or y is missing.
+#' @param inf.na Treat infinite values as missing.
+#' @param min.frac Minimum observed share of \code{abs(weights)}.
 #' @param min.n Minimum number of observed (x, y) pairs in a window; windows
 #'   with fewer are NA (alpha, beta and r), like those whose observed share
 #'   of abs(weights) is below min.frac.  Default 2.  Only applies with
 #'   na.rm = TRUE when something is missing.
+#'
+#' @return A list with \code{alpha}, \code{beta}, \code{r} (correlation),
+#'   \code{y.hat} and \code{err}, each shaped like \code{y}.
 #' @export
 moving_weighted_lm <- function(
     x, y, weights,

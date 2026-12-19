@@ -1,27 +1,48 @@
+#' Recognize EC2 clients and EC2 objects.
+#'
+#' These predicates check that \code{obj} is a list carrying a telltale
+#' element: \code{run_instances} for an EC2 client (such as a
+#' \code{paws} EC2 client), \code{InstanceId} for an instance,
+#' \code{NetworkInterfaceId} for a network interface, or \code{VolumeId}
+#' for a volume, as returned by the EC2 API.
+#'
+#' @param obj Object to test.
+#'
+#' @return \code{TRUE} or \code{FALSE}.
+#' @rdname aws_is
 #' @export
 aws_is_ec2 <- function(obj)
 {
     return(is.list(obj) && "run_instances" %in% names(obj))
 }
 
+#' @rdname aws_is
 #' @export
 aws_is_instance <- function(obj)
 {
     return(is.list(obj) && "InstanceId" %in% names(obj))
 }
 
+#' @rdname aws_is
 #' @export
 aws_is_network_interface <- function(obj)
 {
     return(is.list(obj) && "NetworkInterfaceId" %in% names(obj))
 }
 
+#' @rdname aws_is
 #' @export
 aws_is_volume <- function(obj)
 {
     return(is.list(obj) && "VolumeId" %in% names(obj))
 }
 
+#' Count items by value, as a short string.
+#'
+#' @param items Vector of values, converted with \code{as.character()}.
+#'
+#' @return A string such as \code{"a:2, b:1"}, with values sorted by name
+#'   and each followed by its count.
 #' @export
 aws_xtab <- function(items)
 {
@@ -31,6 +52,15 @@ aws_xtab <- function(items)
     return(result)
 }
 
+#' Value of an EC2 object's Name tag.
+#'
+#' Looks in \code{obj$Tags}, or in \code{obj$TagSet} if there is no
+#' \code{Tags}.
+#'
+#' @param obj EC2 object, such as an instance, volume or network interface.
+#'
+#' @return The Name tag as a string, or \code{NA_character_} if there is
+#'   no Name tag.
 #' @export
 aws_tagged_name <- function(obj)
 {
@@ -61,6 +91,22 @@ aws_tagged_name <- function(obj)
     return(result)
 }
 
+#' Fetch the current state of an EC2 object.
+#'
+#' Each function describes the object again through the EC2 client and
+#' returns the fresh description: \code{aws_update_instance()} calls
+#' \code{describe_instances()}, \code{aws_update_network_interface()}
+#' calls \code{describe_network_interfaces()}, and
+#' \code{aws_update_volume()} calls \code{describe_volumes()}.
+#'
+#' @param ec2 EC2 client, for which \code{aws_is_ec2()} is \code{TRUE}.
+#' @param instance Instance description, as returned by the EC2 API.
+#' @param network.interface Network interface description.
+#' @param volume Volume description.
+#'
+#' @return The updated description of the instance, network interface or
+#'   volume.
+#' @rdname aws_update
 #' @export
 aws_update_instance <- function(ec2, instance)
 {
@@ -81,6 +127,26 @@ aws_update_instance <- function(ec2, instance)
     return(instance)
 }
 
+#' Wait until an EC2 object reaches its ready state.
+#'
+#' \code{aws_wait_for_instance_to_run()} polls the instance every
+#' \code{sleep} seconds until its state is \code{"running"}.
+#' \code{aws_wait_for_network_interface()} polls until the interface
+#' status is \code{"available"}, and \code{aws_wait_for_volume()} until
+#' the volume state is \code{"available"} (returning at once if it
+#' already is).  State changes are logged, and after waiting, the network
+#' interface and volume functions sleep once more because a new status
+#' can take a while to propagate through AWS.
+#'
+#' @param ec2 EC2 client, for which \code{aws_is_ec2()} is \code{TRUE}.
+#' @param instance Instance description.
+#' @param network.interface Network interface description.
+#' @param volume Volume description.
+#' @param sleep Seconds between polls.
+#'
+#' @return The updated description of the instance, network interface or
+#'   volume.
+#' @rdname aws_wait
 #' @export
 aws_wait_for_instance_to_run <- function(ec2, instance, sleep = 5)
 {
@@ -110,6 +176,7 @@ aws_wait_for_instance_to_run <- function(ec2, instance, sleep = 5)
     return(instance)
 }
 
+#' @rdname aws_update
 #' @export
 aws_update_network_interface <- function(ec2, network.interface)
 {
@@ -131,6 +198,7 @@ aws_update_network_interface <- function(ec2, network.interface)
     return(network.interface)
 }
 
+#' @rdname aws_wait
 #' @export
 aws_wait_for_network_interface <- function(ec2, network.interface, sleep = 5)
 {
@@ -177,6 +245,7 @@ aws_wait_for_network_interface <- function(ec2, network.interface, sleep = 5)
     return(network.interface)
 }
 
+#' @rdname aws_update
 #' @export
 aws_update_volume <- function(ec2, volume)
 {
@@ -199,6 +268,7 @@ aws_update_volume <- function(ec2, volume)
     return(volume)
 }
 
+#' @rdname aws_wait
 #' @export
 aws_wait_for_volume <- function(ec2, volume, sleep = 5)
 {
@@ -232,6 +302,18 @@ aws_wait_for_volume <- function(ec2, volume, sleep = 5)
     return(volume)
 }
 
+#' Wait until an instance accepts ssh connections.
+#'
+#' Tries the instance's private and public IP addresses with
+#' \code{net_ssh_ping()}, repeating until one succeeds.  Each round of
+#' tries is spaced at least \code{timeout} seconds apart.
+#'
+#' @param instance Instance description, as returned by the EC2 API.
+#' @param ssh.user User name for ssh, or \code{NULL} for the default.
+#' @param timeout Seconds, passed to \code{net_ssh_ping()} and used as
+#'   the spacing between rounds.
+#'
+#' @return \code{NULL}, invisibly.  Called for the wait.
 #' @export
 aws_wait_for_instance_to_ssh <- function(instance, ssh.user = NULL, timeout = 10)
 {
@@ -266,6 +348,13 @@ aws_wait_for_instance_to_ssh <- function(instance, ssh.user = NULL, timeout = 10
     }
 }
 
+#' Instance ID of the EC2 instance this is running on.
+#'
+#' @param use.net If \code{TRUE}, ask the EC2 instance metadata service
+#'   (IMDSv2).  If \code{FALSE} (the default), read
+#'   \code{/var/lib/cloud/data/instance-id}.
+#'
+#' @return The instance ID as a string, such as \code{"i-0123456789abcdef0"}.
 #' @export
 aws_my_iid <- function(use.net = FALSE)
 {

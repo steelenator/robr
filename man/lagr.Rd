@@ -2,10 +2,25 @@
 % Please edit documentation in R/lagr.R
 \name{lagr}
 \alias{lagr}
-\title{\code{lagr}: Lag vectors and arrays an arbitrary number of steps.}
+\title{Lag vectors and arrays by any number of steps.}
 \usage{
 lagr(x, lag = 1, fill = NULL)
 }
+\arguments{
+\item{x}{Vector or array.}
+
+\item{lag}{Whole number of steps; 0 returns \code{x} unchanged.}
+
+\item{fill}{Value for positions with no source value, of the same type
+as \code{x}, or \code{NULL} for \code{NA}.}
+}
+\value{
+An object with the same type, shape and attributes as
+  \code{x}.
+}
 \description{
-\code{lagr}: Lag vectors and arrays an arbitrary number of steps.
+Shifts \code{x} along its first dimension (along the vector, for a
+vector).  A positive \code{lag} moves values to later positions, and a
+negative \code{lag} moves them to earlier positions.  Positions with
+no source value are filled with \code{NA}, or with \code{fill}.
 }

@@ -1,6 +1,6 @@
 Package: robr
 Title: Utility Functions
-Version: 0.0.2.11
+Version: 0.0.2.12
 Authors@R: person("Rob", "Steele", email = "steelenator@users.noreply.github.com", role = c("aut", "cre"))
 Description: Small utility functions for R scripts and pipelines: logging with
     levels, precondition and type checks, database helpers, reading API keys

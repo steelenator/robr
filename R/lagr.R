@@ -1,5 +1,18 @@
-##' \code{lagr}: Lag vectors and arrays an arbitrary number of steps.
-##' @export
+#' Lag vectors and arrays by any number of steps.
+#'
+#' Shifts \code{x} along its first dimension (along the vector, for a
+#' vector).  A positive \code{lag} moves values to later positions, and a
+#' negative \code{lag} moves them to earlier positions.  Positions with
+#' no source value are filled with \code{NA}, or with \code{fill}.
+#'
+#' @param x Vector or array.
+#' @param lag Whole number of steps; 0 returns \code{x} unchanged.
+#' @param fill Value for positions with no source value, of the same type
+#'   as \code{x}, or \code{NULL} for \code{NA}.
+#'
+#' @return An object with the same type, shape and attributes as
+#'   \code{x}.
+#' @export
 lagr <- function(x, lag = 1, fill = NULL)
 {
     if (getOption("warn") > 0) {

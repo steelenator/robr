@@ -11,6 +11,16 @@ is_weekend_date <- function(date)
     as.POSIXlt(date, tz = "UTC")$wday %in% c(0L, 6L)
 }
 
+#' Dates listed in the calendar database.
+#'
+#' Read the \code{Date} column of \code{calendar.half_day},
+#' \code{calendar.holiday} or \code{calendar.option_expiration}.
+#'
+#' @param db Connection to a database server that has a \code{calendar}
+#'   database.
+#'
+#' @return A \code{Date} vector.
+#' @rdname calendar_dates
 #' @export
 calendar_halfdays <- function(db)
 {
@@ -24,6 +34,7 @@ calendar_halfdays <- function(db)
     return(result)
 }
 
+#' @rdname calendar_dates
 #' @export
 calendar_holidays <- function(db)
 {
@@ -37,6 +48,7 @@ calendar_holidays <- function(db)
     return(result)
 }
 
+#' @rdname calendar_dates
 #' @export
 calendar_option_expiration_dates <- function(db)
 {
@@ -50,6 +62,17 @@ calendar_option_expiration_dates <- function(db)
     return(result)
 }
 
+#' Trading dates in a date range.
+#'
+#' Every date from \code{start.date} through \code{end.date}, inclusive,
+#' except weekends and the holidays in \code{calendar.holiday}.
+#'
+#' @param db Connection to a database server that has a \code{calendar}
+#'   database.
+#' @param start.date,end.date First and last \code{Date} to consider,
+#'   with \code{end.date >= start.date}.
+#'
+#' @return A \code{Date} vector of trading dates, in order.
 #' @export
 calendar_trading_dates <- function(db, start.date, end.date)
 {
@@ -79,6 +102,17 @@ calendar_trading_dates <- function(db, start.date, end.date)
     return(dates)
 }
 
+#' Is a date a half day or a holiday?
+#'
+#' Look the date up in \code{calendar.half_day} or
+#' \code{calendar.holiday}.
+#'
+#' @param db Connection to a database server that has a \code{calendar}
+#'   database.
+#' @param date A single \code{Date}.
+#'
+#' @return \code{TRUE} or \code{FALSE}.
+#' @rdname calendar_is
 #' @export
 calendar_is_halfday <- function(db, date)
 {
@@ -95,6 +129,7 @@ calendar_is_halfday <- function(db, date)
     return(nrow(d) > 0)
 }
 
+#' @rdname calendar_is
 #' @export
 calendar_is_holiday <- function(db, date)
 {
@@ -111,6 +146,11 @@ calendar_is_holiday <- function(db, date)
     return(nrow(d) > 0)
 }
 
+#' Is a date a Saturday or Sunday?
+#'
+#' @param date A \code{Date} or vector of \code{Date}s, none missing.
+#'
+#' @return A logical vector, one element per date.
 #' @export
 calendar_is_weekend <- function(date)
 {
@@ -121,6 +161,16 @@ calendar_is_weekend <- function(date)
     is_weekend_date(date)
 }
 
+#' Is a date a trading date?
+#'
+#' A trading date is neither a weekend nor a holiday in
+#' \code{calendar.holiday}.
+#'
+#' @param db Connection to a database server that has a \code{calendar}
+#'   database.
+#' @param date A single \code{Date}.
+#'
+#' @return \code{TRUE} or \code{FALSE}.
 #' @export
 calendar_is_trading_date <- function(db, date)
 {
@@ -134,6 +184,21 @@ calendar_is_trading_date <- function(db, date)
     return(!is.weekend && !is.holiday)
 }
 
+#' Trading date before or after a date.
+#'
+#' \code{calendar_prev_trading_date()} returns the latest trading date
+#' before \code{date}, and \code{calendar_next_trading_date()} the
+#' earliest trading date after \code{date}.  \code{date} itself is never
+#' returned.  Both stop if there is no trading date within
+#' \code{max.days} days.
+#'
+#' @param db Connection to a database server that has a \code{calendar}
+#'   database.
+#' @param date A single \code{Date}.
+#' @param max.days Largest number of days to search.
+#'
+#' @return A single \code{Date}.
+#' @rdname calendar_adjacent_trading_date
 #' @export
 calendar_prev_trading_date <- function(db, date, max.days = 30L)
 {
@@ -162,6 +227,7 @@ calendar_prev_trading_date <- function(db, date, max.days = 30L)
     return(prev.date)
 }
 
+#' @rdname calendar_adjacent_trading_date
 #' @export
 calendar_next_trading_date <- function(db, date, max.days = 30L)
 {

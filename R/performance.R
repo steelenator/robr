@@ -1,6 +1,11 @@
 ### performance.R
 ### Utility functions for finding and reporting returns.
 
+#' Trading days per year.
+#'
+#' Default number of periods per year used to annualize daily returns.
+#'
+#' @format A single number, 252.
 #' @export
 DAYS_PER_YEAR <- 252
 
@@ -22,6 +27,11 @@ robr_textplot <- function(mm, ...)
     invisible(NULL)
 }
 
+#' Express 1-centered returns in basis points.
+#'
+#' @param returns Numeric returns, where 1 means no change.
+#'
+#' @return \code{(returns - 1) * 1e4}.
 #' @export
 as_bps <- function(returns)
 {
@@ -34,6 +44,19 @@ as_bps <- function(returns)
     return((returns - 1) * 1e4)
 }
 
+#' Keep the rows of a dated object in a date range.
+#'
+#' Dates come from \code{names(x)} for a vector and \code{rownames(x)}
+#' for a matrix.  Rows with \code{start.date <= date < end.date} are
+#' kept.
+#'
+#' @param x Vector or matrix with dates as names or row names.
+#' @param start.date First date to keep, as a \code{Date} or
+#'   \code{"YYYY-MM-DD"} string, or \code{NULL} for the first date.
+#' @param end.date First date not to keep, as a \code{Date} or string,
+#'   or \code{NULL} to keep through the last date.
+#'
+#' @return \code{x} restricted to the selected rows.
 #' @export
 date_trim <- function(x, start.date = NULL, end.date = NULL)
 {
@@ -78,6 +101,15 @@ date_trim <- function(x, start.date = NULL, end.date = NULL)
     return(result)
 }
 
+#' Portfolio returns from holdings and asset returns.
+#'
+#' @param portfolio Matrix of portfolio weights, dates by assets.
+#' @param returns Matrix of asset returns, 1-centered, with the same
+#'   type and shape as \code{portfolio}.
+#' @param na.rm Passed to \code{rowSums()}.
+#'
+#' @return A vector of portfolio returns, one per row:
+#'   \code{1 + rowSums(portfolio * (returns - 1))}.
 #' @export
 portfolio_returns <- function(portfolio, returns, na.rm = TRUE)
 {
@@ -95,6 +127,16 @@ portfolio_returns <- function(portfolio, returns, na.rm = TRUE)
     return(rowSums(portfolio * (returns - 1), na.rm = na.rm) + 1)
 }
 
+#' Total return over a series of returns.
+#'
+#' @param returns Numeric vector of returns, 1-centered (1 means no
+#'   change).
+#' @param is.compounding If \code{TRUE}, compound the returns
+#'   (\code{prod(returns)}); otherwise add them
+#'   (\code{1 + sum(returns - 1)}).
+#' @param na.rm Drop missing returns.
+#'
+#' @return The total return, 1-centered.
 #' @export
 total_return <- function(returns, is.compounding = FALSE, na.rm = TRUE)
 {
@@ -119,6 +161,18 @@ total_return <- function(returns, is.compounding = FALSE, na.rm = TRUE)
     return(result)
 }
 
+#' Annualized return.
+#'
+#' With compounding, the total return raised to
+#' \code{periods.per.year / n}, where \code{n} is the number of returns.
+#' Without compounding, \code{1 + (mean(returns) - 1) * periods.per.year}.
+#'
+#' @param returns Numeric vector of returns, 1-centered.
+#' @param is.compounding If \code{TRUE}, returns compound.
+#' @param periods.per.year Periods per year, such as 252 for daily data.
+#' @param na.rm Drop missing returns.
+#'
+#' @return The annualized return, 1-centered.
 #' @export
 annual_return <- function(
     returns,
@@ -159,6 +213,18 @@ annual_return <- function(
     return(ar)
 }
 
+#' Annualized standard deviation of returns.
+#'
+#' The standard deviation of the returns (of their logs, if
+#' compounding), times \code{sqrt(periods.per.year)}.  Fewer than two
+#' returns gives 0.
+#'
+#' @param returns Numeric vector of returns, 1-centered.
+#' @param is.compounding If \code{TRUE}, use log returns.
+#' @param periods.per.year Periods per year, such as 252 for daily data.
+#' @param na.rm Drop missing returns.
+#'
+#' @return The annualized standard deviation.
 #' @export
 annual_sd <- function(
     returns,
@@ -194,6 +260,17 @@ annual_sd <- function(
     return(sigma)
 }
 
+#' Sharpe ratio.
+#'
+#' \code{(annual_return - 1) / annual_sd}, with a risk-free rate of
+#' zero.  Non-finite results become 0.
+#'
+#' @param returns Numeric vector of returns, 1-centered.
+#' @param is.compounding If \code{TRUE}, returns compound.
+#' @param periods.per.year Periods per year, such as 252 for daily data.
+#' @param na.rm Drop missing returns.
+#'
+#' @return The Sharpe ratio.
 #' @export
 sharpe_ratio <- function(
     returns,
@@ -231,6 +308,18 @@ sharpe_ratio <- function(
     return(sr)
 }
 
+#' Sortino ratio.
+#'
+#' Like \code{sharpe_ratio()}, but the denominator is the annualized
+#' standard deviation of only the returns below 1.  Non-finite results
+#' become 0.
+#'
+#' @param returns Numeric vector of returns, 1-centered.
+#' @param is.compounding If \code{TRUE}, returns compound.
+#' @param periods.per.year Periods per year, such as 252 for daily data.
+#' @param na.rm Drop missing returns.
+#'
+#' @return The Sortino ratio.
 #' @export
 sortino_ratio <- function(
     returns,
@@ -271,6 +360,15 @@ sortino_ratio <- function(
     return(sr)
 }
 
+#' Cumulative returns.
+#'
+#' @param returns Numeric vector of returns, 1-centered.
+#' @param is.compounding If \code{TRUE}, \code{cumprod(returns)};
+#'   otherwise \code{1 + cumsum(returns - 1)}.
+#' @param na.rm Treat missing returns as 1 (no change).  If
+#'   \code{FALSE}, missing returns propagate.
+#'
+#' @return A vector of cumulative returns, 1-centered.
 #' @export
 cumulative_return <- function(
     returns,
@@ -302,6 +400,17 @@ cumulative_return <- function(
     return(result)
 }
 
+#' Drawdown series.
+#'
+#' How far the cumulative return is below its running peak, starting
+#' from 1 before the first return.
+#'
+#' @param returns Numeric vector of returns, 1-centered.
+#' @param is.compounding If \code{TRUE}, returns compound.
+#' @param na.rm Passed to \code{cumulative_return()}.
+#'
+#' @return A vector of drawdowns, one per return, as non-negative
+#'   fractions of the peak for compounding returns.
 #' @export
 draw_down <- function(
     returns,
@@ -330,8 +439,11 @@ draw_down <- function(
 }
 
 #' Find the maximum draw down in a series of returns.
-#' @param returns numeric vector of 1-centered returns.
-#' @param na.rm logical.
+#'
+#' @param returns Numeric vector of 1-centered returns.
+#' @param is.compounding If \code{TRUE}, returns compound.
+#' @param na.rm Passed to \code{draw_down()}.
+#'
 #' @return Maximum draw down, a scalar.
 #' @export
 max_draw_down <- function(
@@ -359,6 +471,20 @@ max_draw_down <- function(
     return(result)
 }
 
+#' Date axis settings for plotting dated series.
+#'
+#' Chooses tick spacing and label format from the length of the date
+#' range: days, weeks, months, quarters, years or five years.
+#'
+#' @param dates Dates, as \code{Date}s or \code{"YYYY-MM-DD"} strings.
+#' @param start.date,end.date Range to plot, as \code{Date}s or strings,
+#'   or \code{NULL} for the first and last of \code{dates}.
+#'
+#' @return A list with \code{i} (indexes of the dates in range),
+#'   \code{xlim}, \code{tics}, \code{fmt}, \code{vertical.grid.lines},
+#'   \code{datetimes} (the dates as \code{POSIXct}, with a leading date
+#'   for the axis), \code{plot.axes} (a function that draws the axes and
+#'   grid) and \code{plot.points}.
 #' @export
 get_date_axis_params <- function(dates, start.date = NULL, end.date = NULL)
 {
@@ -560,6 +686,28 @@ add.plot.titles <- function(main, ylab, subtitle = NULL)
     return(invisible(NULL))
 }
 
+#' Plot cumulative returns with a table of statistics.
+#'
+#' Plots the cumulative return of each column against dates taken from
+#' the row names, on a log scale, with a table below showing total
+#' return (TR), annualized return (AR), Sharpe ratio (SR) and maximum
+#' drawdown (MDD).  The graphics parameters are restored afterwards.
+#'
+#' @param returns Vector, matrix or data frame of returns, 1-centered,
+#'   with dates as names or row names.
+#' @param is.compounding If \code{TRUE}, returns compound.
+#' @param periods.per.year Periods per year for annualized statistics.
+#' @param show.stats If \code{FALSE}, omit the table of statistics.
+#' @param start.date,end.date Range to plot, as \code{Date}s or strings,
+#'   or \code{NULL} for the whole range.
+#' @param main Title, or \code{NULL} for \code{"Return"}.
+#' @param legend.x Legend position, or \code{NULL} for no legend.
+#' @param legend.title Legend title.
+#' @param subtitle Subtitle, or \code{NULL}.
+#' @param col,lty,lwd Colors, line types and line widths, one per
+#'   column, or \code{NULL} for defaults.
+#'
+#' @return \code{NULL}, invisibly.  Called for the plot.
 #' @export
 plot_returns <- function(
     returns,
@@ -685,6 +833,24 @@ plot_returns <- function(
     }
 }
 
+#' Plot cumulative profit with a table of totals.
+#'
+#' Plots the cumulative sum of each column of \code{profit} against
+#' dates taken from the row names, with a table below showing the total
+#' profit and the maximum drawdown in dollars.
+#'
+#' @param profit Vector, matrix or data frame of profits per period,
+#'   with dates as names or row names.
+#' @param start.date,end.date Range to plot, as \code{Date}s or strings,
+#'   or \code{NULL} for the whole range.
+#' @param main Title, or \code{NULL} for \code{"Profit"}.
+#' @param legend.x Legend position, or \code{NULL} for no legend.
+#' @param legend.title Legend title.
+#' @param subtitle Subtitle, or \code{NULL}.
+#' @param col,lty,lwd Colors, line types and line widths, one per
+#'   column, or \code{NULL} for defaults.
+#'
+#' @return \code{NULL}, invisibly.  Called for the plot.
 #' @export
 plot_profit <- function(
     profit,
@@ -762,6 +928,28 @@ plot_profit <- function(
     robr_textplot(mm, cex = 1, valign = "bottom", mar = c(0.1, 0.1, 0.1, 0.1))
 }
 
+#' Plot performance from profits and a fixed allocation.
+#'
+#' Converts profits to returns as \code{profit / allocation + 1} and
+#' plots their cumulative return on a log scale, with a table below
+#' showing profit, maximum drawdown in dollars (MDD), total return (TR),
+#' annualized return (AR), Sharpe ratio (SR) and maximum drawdown in
+#' percent.
+#'
+#' @param profit Vector, matrix or data frame of profits per period,
+#'   with dates as names or row names, none missing or infinite.
+#' @param allocation Capital allocated, a positive number.
+#' @param is.compounding If \code{TRUE}, returns compound.
+#' @param start.date,end.date Range to plot, as \code{Date}s or strings,
+#'   or \code{NULL} for the whole range.
+#' @param main Title, or \code{NULL} for \code{"Performance"}.
+#' @param legend.x Legend position, or \code{NULL} for no legend.
+#' @param legend.title Legend title.
+#' @param subtitle Subtitle, or \code{NULL}.
+#' @param col,lty,lwd Colors, line types and line widths, one per
+#'   column, or \code{NULL} for defaults.
+#'
+#' @return \code{NULL}, invisibly.  Called for the plot.
 #' @export
 plot_performance <- function(
     profit, allocation,

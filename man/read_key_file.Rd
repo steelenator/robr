@@ -7,7 +7,7 @@
 read_key_file(filename)
 }
 \arguments{
-\item{filename}{Path to the key file, e.g. \code{"~/.massive"}.}
+\item{filename}{Path to the key file, e.g. \code{"~/.api-key"}.}
 }
 \value{
 The key as a string.

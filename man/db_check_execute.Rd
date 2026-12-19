@@ -2,10 +2,18 @@
 % Please edit documentation in R/db.R
 \name{db_check_execute}
 \alias{db_check_execute}
-\title{Check whether the result of a database query is an error.}
+\title{Check the result of a database statement.}
 \usage{
 db_check_execute(result)
 }
+\arguments{
+\item{result}{Value returned by the statement, or from \code{try()}.}
+}
+\value{
+\code{TRUE} on success and \code{FALSE} on failure, invisibly.
+}
 \description{
-Check whether the result of a database query is an error.
+A non-negative integer, such as the number of rows affected returned
+by \code{DBI::dbExecute()}, is taken as success.  Anything else is
+logged with \code{logr_error()}.
 }

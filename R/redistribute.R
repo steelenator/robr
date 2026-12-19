@@ -1,6 +1,19 @@
 ### redistribute.R
 ### Functions to alter distributions.
 
+#' Replace extreme values with NA.
+#'
+#' For a matrix, each row is trimmed separately.  Give either \code{n}
+#' or \code{p}.
+#'
+#' @param x Numeric vector or matrix.
+#' @param n Number of smallest and of largest finite values to drop from
+#'   each vector or row, at most \code{(m - 1) \%/\% 2} for \code{m}
+#'   finite values.
+#' @param p Fraction from 0 to 0.5; finite values below the \code{p}
+#'   quantile or above the \code{1 - p} quantile are dropped.
+#'
+#' @return \code{x} with the dropped values set to \code{NA}.
 #' @export
 trim <- function(x, n = NULL, p = NULL)
 {
@@ -64,6 +77,20 @@ trim <- function(x, n = NULL, p = NULL)
     return(result)
 }
 
+#' Pull extreme values in to a limit.
+#'
+#' Like \code{trim()}, but extreme values are replaced by the limit
+#' instead of \code{NA}.  For a matrix, each row is winsorized
+#' separately.  Give either \code{n} or \code{p}.
+#'
+#' @param x Numeric vector or matrix.
+#' @param n With finite values sorted, the limits are the values
+#'   \code{n} places in from each end, with \code{n} at most
+#'   \code{(m - 1) \%/\% 2} for \code{m} finite values.
+#' @param p Fraction from 0 to 0.5; the limits are the \code{p} and
+#'   \code{1 - p} quantiles of the finite values.
+#'
+#' @return \code{x} with values outside the limits moved to the limits.
 #' @export
 winsorize <- function(x, n = NULL, p = NULL)
 {
@@ -127,6 +154,19 @@ winsorize <- function(x, n = NULL, p = NULL)
     return(result)
 }
 
+#' Replace values by their ranks within each row, scaled to (0, 1).
+#'
+#' Ranks use average ties, and missing values stay missing.
+#'
+#' @param x Numeric matrix, rows by items.
+#' @param universe Logical matrix of the same shape and names as
+#'   \code{x}, or \code{NULL}.  Values where it is \code{FALSE} are set
+#'   to \code{NA} before ranking.
+#' @param center If \code{TRUE}, scale ranks to (-0.5, 0.5) instead.
+#'
+#' @return A matrix of scaled ranks: \code{rank / (n + 1)}, or
+#'   \code{(rank - 1) / (n - 1) - 0.5} if centered, where \code{n} is
+#'   the number of finite values in the row.
 #' @export
 uniformize <- function(x, universe = NULL, center = FALSE)
 {
@@ -168,6 +208,12 @@ uniformize <- function(x, universe = NULL, center = FALSE)
     return(result)
 }
 
+#' Replace values by normal scores of their ranks within each row.
+#'
+#' @param x Numeric matrix, rows by items.
+#' @param universe Logical matrix, as for \code{uniformize()}.
+#'
+#' @return \code{qnorm(uniformize(x, universe))}.
 #' @export
 normalize <- function(x, universe = NULL)
 {

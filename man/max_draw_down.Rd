@@ -7,9 +7,11 @@
 max_draw_down(returns, is.compounding = FALSE, na.rm = TRUE)
 }
 \arguments{
-\item{returns}{numeric vector of 1-centered returns.}
+\item{returns}{Numeric vector of 1-centered returns.}
 
-\item{na.rm}{logical.}
+\item{is.compounding}{If \code{TRUE}, returns compound.}
+
+\item{na.rm}{Passed to \code{draw_down()}.}
 }
 \value{
 Maximum draw down, a scalar.

@@ -14,5 +14,5 @@ The release number as a string.
 }
 \description{
 The release number is the first non-commented token in the file,
-e.g. \code{"massive-0.1.11"}.
+e.g. \code{"robr-0.0.2.12"}.
 }

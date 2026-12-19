@@ -6,6 +6,15 @@
 \usage{
 comma_sep(x, digits = 0)
 }
+\arguments{
+\item{x}{Numeric vector or matrix.}
+
+\item{digits}{Digits after the decimal point.}
+}
+\value{
+A character vector, or a character matrix shaped like
+  \code{x}.
+}
 \description{
-Render numeric values with commas separating thousands.
+\code{integer64} values are converted to double first.
 }

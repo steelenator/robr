@@ -1,6 +1,7 @@
 #' Send an email.
 #'
-#' \code{email} invokes the \code{mailx} program to send ans email.
+#' \code{email} runs \code{/bin/mailx} to send an email, passing
+#' \code{body} on its standard input.
 #'
 #' @param to          Email address of the recipient.
 #' @param as          System user to use as sender.
@@ -11,9 +12,9 @@
 #' @param from        Email address of the sender.
 #'   Defaults to current user's address.
 #' @param subject     Subject of the email.
-#' @param body        Body of the email.
+#' @param body        Body of the email, or \code{NULL} for an empty body.
 #'
-#' @return The status of the \code{mailx} command.
+#' @return The exit status of \code{mailx}: 0 on success.
 #' @export
 email <- function(to, as = NULL, attachment = NULL, bcc = NULL, cc = NULL, from = NULL,
                   subject = NULL, body = NULL)

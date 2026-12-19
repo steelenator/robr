@@ -32,11 +32,12 @@ Defaults to current user's address.}
 
 \item{subject}{Subject of the email.}
 
-\item{body}{Body of the email.}
+\item{body}{Body of the email, or \code{NULL} for an empty body.}
 }
 \value{
-The status of the \code{mailx} command.
+The exit status of \code{mailx}: 0 on success.
 }
 \description{
-\code{email} invokes the \code{mailx} program to send ans email.
+\code{email} runs \code{/bin/mailx} to send an email, passing
+\code{body} on its standard input.
 }

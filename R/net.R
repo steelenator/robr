@@ -1,3 +1,10 @@
+#' Can a host be reached with ping?
+#'
+#' Runs \code{ping -c 1 -n} on \code{ip.address}.
+#'
+#' @param ip.address IP address or host name, as a string.
+#'
+#' @return \code{TRUE} if ping exits with status 0.
 #' @export
 net_ping <- function(ip.address)
 {
@@ -21,6 +28,17 @@ net_ping <- function(ip.address)
     return(is.okay)
 }
 
+#' Does a host accept ssh connections?
+#'
+#' Runs \code{ssh} in batch mode to run \code{true} on the host, without
+#' prompting.
+#'
+#' @param ip.address IP address or host name, as a string.
+#' @param user User name, or \code{NULL} to let ssh choose.
+#' @param timeout Connection timeout in seconds, or \code{NULL} for the
+#'   ssh default.
+#'
+#' @return \code{TRUE} if ssh exits with status 0.
 #' @export
 net_ssh_ping <- function(ip.address, user = NULL, timeout = NULL)
 {

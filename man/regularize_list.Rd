@@ -2,12 +2,18 @@
 % Please edit documentation in R/utility.R
 \name{regularize_list}
 \alias{regularize_list}
-\title{Takes a list of lists and fills in missing items.
-Requires that each item in each list be named.}
+\title{Give every element of a list of named lists the same names.}
 \usage{
 regularize_list(lis)
 }
+\arguments{
+\item{lis}{List of named lists.}
+}
+\value{
+A list like \code{lis} whose elements all have the same
+  names, in the same order.
+}
 \description{
-Takes a list of lists and fills in missing items.
-Requires that each item in each list be named.
+Each inner list must have named items.  Missing items are added as
+\code{NULL}, and items are put in the same order in every element.
 }

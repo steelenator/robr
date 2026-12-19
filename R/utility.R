@@ -1,6 +1,15 @@
 ### utility.R
 ### Utility functions.  Duh.
 
+#' Objects of zeros, ones or missing values shaped like x.
+#'
+#' The result has the same type and attributes as \code{x}.
+#' \code{ones()} uses \code{1L} for integer \code{x}.
+#'
+#' @param x Vector or matrix.
+#'
+#' @return An object like \code{x} filled with 0, 1 or \code{NA}.
+#' @rdname zeros
 #' @export
 zeros <- function(x)
 {
@@ -15,6 +24,7 @@ zeros <- function(x)
     return(result)
 }
 
+#' @rdname zeros
 #' @export
 ones <- function(x)
 {
@@ -35,6 +45,7 @@ ones <- function(x)
     return(result)
 }
 
+#' @rdname zeros
 #' @export
 nas <- function(x)
 {
@@ -50,6 +61,17 @@ nas <- function(x)
     return(result)
 }
 
+#' Replace missing values with fallbacks.
+#'
+#' Like \code{ifelse(is.na(a), b, a)}, then repeats with each further
+#' argument for values that are still missing.
+#'
+#' @param a Vector.
+#' @param b Replacement for missing values of \code{a}.
+#' @param ... Further replacements, used in order.
+#'
+#' @return A vector with missing values replaced where a replacement is
+#'   available.
 #' @export
 ifna <- function(a, b, ...)
 {
@@ -60,6 +82,16 @@ ifna <- function(a, b, ...)
     return(result)
 }
 
+#' Replace missing or non-finite values.
+#'
+#' \code{zero_nas()} replaces \code{NA} with 0, \code{zero_nf()}
+#' replaces every non-finite value (\code{NA}, \code{NaN}, \code{Inf})
+#' with 0, and \code{na_inf()} replaces infinite values with \code{NA}.
+#'
+#' @param x Numeric object.
+#'
+#' @return \code{x} with those values replaced.
+#' @rdname zero_nas
 #' @export
 zero_nas <- function(x)
 {
@@ -76,6 +108,7 @@ zero_nas <- function(x)
     return(x)
 }
 
+#' @rdname zero_nas
 #' @export
 zero_nf <- function(x)
 {
@@ -92,6 +125,7 @@ zero_nf <- function(x)
     return(x)
 }
 
+#' @rdname zero_nas
 #' @export
 na_inf <- function(x)
 {
@@ -108,6 +142,12 @@ na_inf <- function(x)
     return(x)
 }
 
+#' Time an expression and log how long it took.
+#'
+#' @param expr Expression to evaluate in the calling environment.
+#'
+#' @return The result of \code{system.time()}, invisibly.  The elapsed
+#'   time is logged in seconds, minutes or hours.
 #' @export
 timing <- function(expr)
 {
@@ -125,6 +165,16 @@ timing <- function(expr)
     invisible(tmp)
 }
 
+#' Trailing moving sums.
+#'
+#' The sum of each element and up to \code{window.size - 1} elements
+#' before it.
+#'
+#' @param x Numeric or logical vector.
+#' @param window.size Window length.
+#' @param na.rm Treat missing values as 0; otherwise they propagate.
+#'
+#' @return A numeric vector of trailing sums.
 #' @export
 moving_sum <- function(x, window.size, na.rm = TRUE)
 {
@@ -155,6 +205,16 @@ moving_sum <- function(x, window.size, na.rm = TRUE)
     return(result)
 }
 
+#' Is every value in each trailing window TRUE?
+#'
+#' Missing values count as \code{FALSE}.  Windows at the start are
+#' shorter than \code{window.size}, so they are \code{FALSE} unless the
+#' window is full.
+#'
+#' @param x Logical vector.
+#' @param window.size Window length.
+#'
+#' @return A logical vector.
 #' @export
 moving_all <- function(x, window.size)
 {
@@ -181,6 +241,13 @@ moving_all <- function(x, window.size)
     return(result == window.size)
 }
 
+#' Rescale values to the range 0 to 1.
+#'
+#' @param x Numeric object.
+#' @param na.rm Ignore missing values when finding the range.
+#'
+#' @return \code{(x - min(x)) / (max(x) - min(x))}, or all zeros if the
+#'   range is zero.
 #' @export
 scale_zero_to_one <- function(x, na.rm = TRUE)
 {
@@ -206,12 +273,24 @@ scale_zero_to_one <- function(x, na.rm = TRUE)
     }
 }
 
+#' Size of an object in megabytes.
+#'
+#' @param x Any object.
+#'
+#' @return \code{object.size(x) / 1024^2}.
 #' @export
 mb <- function(x)
 {
     return(object.size(x) / 1024 ^ 2)
 }
 
+#' Largest objects in an environment.
+#'
+#' @param env Environment to inspect.
+#' @param min.size Smallest size to report, in bytes.
+#'
+#' @return A one-column matrix of sizes in MB, named by object and
+#'   sorted from largest to smallest.
 #' @export
 ls_largest <- function(env = parent.frame(), min.size = 1024 ^ 2)
 {
@@ -226,7 +305,14 @@ ls_largest <- function(env = parent.frame(), min.size = 1024 ^ 2)
     return(sizes)
 }
 
+#' Histogram panel for the diagonal of a pairs plot.
+#'
 #' Used in \code{pairs(...)} plots to draw histograms on the diagonal.
+#'
+#' @param x Values to histogram.
+#' @param ... Passed to \code{rect()}.
+#'
+#' @return \code{NULL}, invisibly.  Called for the drawing.
 #' @export
 panel_hist <- function(x, ...)
 {
@@ -242,6 +328,12 @@ panel_hist <- function(x, ...)
     rect(breaks[-nB], 0, breaks[-1], y, col = "light grey", ...)
 }
 
+#' Which strings end with a suffix?
+#'
+#' @param suffix Suffix, as a string.
+#' @param x Character vector.
+#'
+#' @return A logical vector.
 #' @export
 ends_with <- function(suffix, x)
 {
@@ -256,6 +348,13 @@ ends_with <- function(suffix, x)
     return(endings == suffix)
 }
 
+#' Format numbers in engineering notation.
+#'
+#' @param x Numeric vector.
+#' @param digits Digits after the decimal point.
+#'
+#' @return A character vector with exponents that are multiples of
+#'   three, such as \code{"1.2e+6"}.
 #' @export
 eng <- function(x, digits = 1)
     ## Render numeric values in scientific notation with exponents that are multiples of three.
@@ -271,6 +370,14 @@ eng <- function(x, digits = 1)
 }
 
 #' Render numeric values with commas separating thousands.
+#'
+#' \code{integer64} values are converted to double first.
+#'
+#' @param x Numeric vector or matrix.
+#' @param digits Digits after the decimal point.
+#'
+#' @return A character vector, or a character matrix shaped like
+#'   \code{x}.
 #' @export
 comma_sep <- function(x, digits = 0)
 {
@@ -295,6 +402,14 @@ comma_sep <- function(x, digits = 0)
     return(result)
 }
 
+#' Capitalize the first letter of each word.
+#'
+#' Words are separated by spaces.
+#'
+#' @param s Character vector.
+#' @param strict If \code{TRUE}, lower-case the rest of each word.
+#'
+#' @return A character vector.
 #' @export
 capwords <- function(s, strict = FALSE) {
     cap <- function(s)
@@ -314,6 +429,11 @@ capwords <- function(s, strict = FALSE) {
     return(cw)
 }
 
+#' Objects stored in an R data file.
+#'
+#' @param filename Path to a file written by \code{save()}.
+#'
+#' @return A named list of the objects in the file.
 #' @export
 xdr_file_contents <- function(filename)
 {
@@ -328,6 +448,14 @@ xdr_file_contents <- function(filename)
     return(result)
 }
 
+#' Plot the number of stocks in a universe over time.
+#'
+#' @param universe Logical matrix, dates by stocks, with dates as row
+#'   names.
+#' @param main Title.
+#' @param ylab Y axis label.
+#'
+#' @return \code{NULL}, invisibly.  Called for the plot.
 #' @export
 plot_universe_size <- function(universe, main = "Universe Size", ylab = "Number Of Stocks")
 {
@@ -345,6 +473,14 @@ plot_universe_size <- function(universe, main = "Universe Size", ylab = "Number 
     title(main = main, ylab = ylab)
 }
 
+#' Plot the sizes of several universes over time.
+#'
+#' @param universes List of logical matrices of the same type, shape and
+#'   names.  If the list is named, a legend is drawn.
+#' @param main Title.
+#' @param ylab Y axis label.
+#'
+#' @return \code{NULL}, invisibly.  Called for the plot.
 #' @export
 plot_universes <- function(universes, main = "Universe Sizes", ylab = "Number Of Stocks")
 {
@@ -377,6 +513,10 @@ plot_universes <- function(universes, main = "Universe Sizes", ylab = "Number Of
     title(main = main, ylab = ylab)
 }
 
+#' Memory information from /proc/meminfo, as a list.
+#'
+#' @return A named list of numbers, one per line of
+#'   \code{/proc/meminfo}, in the units given there (kB).
 #' @export
 meminfo <- function()
 {
@@ -387,12 +527,27 @@ meminfo <- function()
     return(sizes)
 }
 
+#' Free memory in gigabytes.
+#'
+#' @return \code{MemFree} from \code{/proc/meminfo}, divided by
+#'   \code{1024^2}.
 #' @export
 gigs_free_memory <- function()
 {
     return(meminfo()$MemFree / 1024 ^ 2)
 }
 
+#' Number of cores to use for parallel work.
+#'
+#' Starts from \code{parallel::detectCores()} (1 if that is unknown),
+#' caps it at \code{max.cores}, and, if memory limits are given, at the
+#' number of cores that free memory can support.  Never less than 1.
+#'
+#' @param max.cores Largest number of cores to return, or \code{NULL}.
+#' @param gigs.free.memory.per.core Free memory needed per core, in
+#'   gigabytes, or \code{NULL} for no memory limit.
+#'
+#' @return A whole number of cores, at least 1.
 #' @export
 mc_cores <- function(max.cores = NULL, gigs.free.memory.per.core = NULL)
 {
@@ -423,11 +578,23 @@ mc_cores <- function(max.cores = NULL, gigs.free.memory.per.core = NULL)
     return(result)
 }
 
+#' Parse date-times written as "YYYY-MM-DD HH:MM:SS".
+#'
+#' @param str Character vector of date-times.
+#'
+#' @return A \code{POSIXct} vector, in the local time zone.
 #' @export
 parse_datetime <- function(str) {
     as.POSIXct(strptime(x = str, format = "%Y-%m-%d %H:%M:%S"))
 }
 
+#' Split a matrix or data frame into a list of columns or rows.
+#'
+#' @param m Matrix or data frame.
+#' @param byrow If \code{TRUE}, split into rows instead of columns.
+#'
+#' @return A list named with the column names, or row names if
+#'   \code{byrow}.
 #' @export
 enlist <- function(m, byrow = FALSE)
 {
@@ -455,8 +622,15 @@ enlist <- function(m, byrow = FALSE)
     return(result)
 }
 
-#' Takes a list of lists and fills in missing items.
-#' Requires that each item in each list be named.
+#' Give every element of a list of named lists the same names.
+#'
+#' Each inner list must have named items.  Missing items are added as
+#' \code{NULL}, and items are put in the same order in every element.
+#'
+#' @param lis List of named lists.
+#'
+#' @return A list like \code{lis} whose elements all have the same
+#'   names, in the same order.
 #' @export
 regularize_list <- function(lis)
 {
@@ -500,6 +674,16 @@ regularize_list <- function(lis)
     return(result)
 }
 
+#' Turn a list of named lists inside out.
+#'
+#' For example, a list of records becomes a list of fields.
+#'
+#' @param lis List of lists.
+#' @param regularize First call \code{regularize_list()} so every
+#'   element has the same names.
+#'
+#' @return A list with one element per name; \code{NULL} and empty
+#'   values become \code{NA}.
 #' @export
 transpose_list <- function(lis, regularize = TRUE)
 {
@@ -630,7 +814,7 @@ make_error_function <- function(program.name, args = NULL, is.alert = FALSE, is.
 #' with surrounding white space removed.  Stops if the file is missing
 #' or holds no such line.  The value is never logged.
 #'
-#' @param filename  Path to the key file, e.g. \code{"~/.massive"}.
+#' @param filename  Path to the key file, e.g. \code{"~/.api-key"}.
 #'
 #' @return The key as a string.
 #' @export
@@ -657,7 +841,7 @@ read_key_file <- function(filename)
 #' Release number from a version.txt change log.
 #'
 #' The release number is the first non-commented token in the file,
-#' e.g. \code{"massive-0.1.11"}.
+#' e.g. \code{"robr-0.0.2.12"}.
 #'
 #' @param filename  Path to version.txt.
 #'

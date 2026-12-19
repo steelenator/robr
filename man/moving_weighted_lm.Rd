@@ -16,18 +16,38 @@ moving_weighted_lm(
 )
 }
 \arguments{
+\item{x}{Numeric vector of explanatory values.}
+
+\item{y}{Numeric vector of responses, or matrix of responses with one
+row per element of \code{x}.}
+
+\item{weights}{Weights, most recent first, no longer than \code{x}.}
+
+\item{center}{If \code{TRUE}, fit an intercept; otherwise fit through
+the origin, and \code{alpha} is 0.}
+
+\item{na.rm}{Skip pairs where x or y is missing.}
+
+\item{inf.na}{Treat infinite values as missing.}
+
+\item{min.frac}{Minimum observed share of \code{abs(weights)}.}
+
 \item{min.n}{Minimum number of observed (x, y) pairs in a window; windows
 with fewer are NA (alpha, beta and r), like those whose observed share
 of abs(weights) is below min.frac.  Default 2.  Only applies with
 na.rm = TRUE when something is missing.}
 }
+\value{
+A list with \code{alpha}, \code{beta}, \code{r} (correlation),
+  \code{y.hat} and \code{err}, each shaped like \code{y}.
+}
 \description{
 Regress y on x over trailing windows.  Missing values are handled like
-moving_weighted_sharpe() / moving_weighted_moments(): a cell where x or
-y is missing drops out of its windows (counts as 0 in the convolution),
+\code{moving_weighted_sd()}: a cell where x or
+y is missing drops out of its windows,
 each window's sums are divided by the share of weight observed there,
-and windows whose observed share of abs(weights) is below min.frac, or
-with fewer than min.n observations, are NA.  Windows with nothing
-missing keep exactly the unrenormalized arithmetic.  err and y.hat are
-NA where x or y is missing.
+and windows whose observed share of \code{abs(weights)} is below \code{min.frac}, or
+with fewer than \code{min.n} observations, are \code{NA}.  Windows with nothing
+missing keep exactly the unrenormalized arithmetic.  \code{err} and \code{y.hat} are
+\code{NA} where x or y is missing.
 }
