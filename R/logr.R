@@ -43,7 +43,7 @@ logr_setlevel <- function(level = NULL)
 
     options(logr.log.level = level)
 }
-
+
 #' Write timestamped log messages.
 #'
 #' \code{logr()} writes a message if \code{level} is at least the
@@ -92,7 +92,7 @@ logr <- function(level, ...)
         cat(sprintf("%s %-5s %s", datetime.str, level, msg), sep = "\n")
     }
 }
-
+
 #' @rdname logr
 #' @export
 logr_debug <- function(...)
@@ -113,7 +113,7 @@ logr_warn <- function(...)
 {
     logr(level = "WARN", ...)
 }
-
+
 #' @rdname logr
 #' @export
 logr_error <- function(...)

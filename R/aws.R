@@ -51,7 +51,7 @@ aws_xtab <- function(items)
     result <- paste(sprintf("%s:%d", names(tab), tab), collapse = ", ")
     return(result)
 }
-
+
 #' Value of an EC2 object's Name tag.
 #'
 #' Looks in \code{obj$Tags}, or in \code{obj$TagSet} if there is no
@@ -90,7 +90,6 @@ aws_tagged_name <- function(obj)
 
     return(result)
 }
-
 #' Fetch the current state of an EC2 object.
 #'
 #' Each function describes the object again through the EC2 client and
@@ -175,7 +174,7 @@ aws_wait_for_instance_to_run <- function(ec2, instance, sleep = 5)
 
     return(instance)
 }
-
+
 #' @rdname aws_update
 #' @export
 aws_update_network_interface <- function(ec2, network.interface)
@@ -197,7 +196,7 @@ aws_update_network_interface <- function(ec2, network.interface)
     network.interface <- network.interfaces[[1]]
     return(network.interface)
 }
-
+
 #' @rdname aws_wait
 #' @export
 aws_wait_for_network_interface <- function(ec2, network.interface, sleep = 5)
@@ -244,7 +243,7 @@ aws_wait_for_network_interface <- function(ec2, network.interface, sleep = 5)
 
     return(network.interface)
 }
-
+
 #' @rdname aws_update
 #' @export
 aws_update_volume <- function(ec2, volume)
@@ -267,7 +266,7 @@ aws_update_volume <- function(ec2, volume)
 
     return(volume)
 }
-
+
 #' @rdname aws_wait
 #' @export
 aws_wait_for_volume <- function(ec2, volume, sleep = 5)

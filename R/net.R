@@ -27,7 +27,7 @@ net_ping <- function(ip.address)
 
     return(is.okay)
 }
-
+
 #' Does a host accept ssh connections?
 #'
 #' Runs \code{ssh} in batch mode to run \code{true} on the host, without

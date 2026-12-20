@@ -63,7 +63,7 @@ trim <- function(x, n = NULL, p = NULL)
 
         return(z)
     }
-
+
     if (is.matrix(x)) {
         result <- t(apply(X = x, MARGIN = 1, FUN = tails))
         if (! is.null(dimnames(x))) {
@@ -153,7 +153,7 @@ winsorize <- function(x, n = NULL, p = NULL)
 
     return(result)
 }
-
+
 #' Replace values by their ranks within each row, scaled to (0, 1).
 #'
 #' Ranks use average ties, and missing values stay missing.

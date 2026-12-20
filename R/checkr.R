@@ -68,7 +68,7 @@ is_all_good <- function(a)
 {
     return(all(! is.na(a) & is.finite(a)))
 }
-
+
 #' Are all elements of a vector or list identical?
 #'
 #' @param x Vector or list.
@@ -92,7 +92,7 @@ is_all_identical <- function(x)
 
     return(result)
 }
-
+
 #' Predicates for checking function arguments.
 #'
 #' These return \code{TRUE} or \code{FALSE} and are meant for
@@ -142,7 +142,6 @@ is_positive_int <- function(a)
 {
     return(is_int(a) && a > 0)
 }
-
 #' @rdname is_checks
 #' @export
 is_nonnegative_int <- function(a)
@@ -187,7 +186,7 @@ is_database <- function(a)
             length(a) == 1 &&
                 (inherits(a, "MySQLConnection") || inherits(a, "MariaDBConnection")))
 }
-
+
 #' Which values lie in a half-open interval?
 #'
 #' @param x Numeric vector.

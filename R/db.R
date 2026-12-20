@@ -54,7 +54,7 @@ db_check_query <- function(result, stop.on.error = TRUE)
         }
     }
 }
-
+
 #' Check the result of a database statement.
 #'
 #' A non-negative integer, such as the number of rows affected returned

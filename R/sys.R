@@ -17,7 +17,7 @@ sys_meminfo <- function()
 
     return(result)
 }
-
+
 #' Block devices, from lsblk.
 #'
 #' Runs \code{lsblk --output-all --nodeps --pairs} and adds a column

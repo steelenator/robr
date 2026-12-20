@@ -43,6 +43,7 @@ as_bps <- function(returns)
 
     return((returns - 1) * 1e4)
 }
+
 #' Keep the rows of a dated object in a date range.
 #'
 #' Dates come from \code{names(x)} for a vector and \code{rownames(x)}
@@ -99,7 +100,7 @@ date_trim <- function(x, start.date = NULL, end.date = NULL)
 
     return(result)
 }
-
+
 #' Portfolio returns from holdings and asset returns.
 #'
 #' @param portfolio Matrix of portfolio weights, dates by assets.
@@ -125,7 +126,7 @@ portfolio_returns <- function(portfolio, returns, na.rm = TRUE)
 
     return(rowSums(portfolio * (returns - 1), na.rm = na.rm) + 1)
 }
-
+
 #' Total return over a series of returns.
 #'
 #' @param returns Numeric vector of returns, 1-centered (1 means no
@@ -159,7 +160,7 @@ total_return <- function(returns, is.compounding = FALSE, na.rm = TRUE)
 
     return(result)
 }
-
+
 #' Annualized return.
 #'
 #' With compounding, the total return raised to
@@ -211,6 +212,7 @@ annual_return <- function(
 
     return(ar)
 }
+
 #' Annualized standard deviation of returns.
 #'
 #' The standard deviation of the returns (of their logs, if
@@ -435,7 +437,7 @@ draw_down <- function(
 
     return(draw.down)
 }
-
+
 #' Find the maximum draw down in a series of returns.
 #'
 #' @param returns Numeric vector of 1-centered returns.
@@ -539,9 +541,8 @@ get_date_axis_params <- function(dates, start.date = NULL, end.date = NULL)
     this.first <- trunc.Date(first.date, units = "month")
     last.first <- trunc.Date(last.date,  units = "month")
     next.first <- seq.Date(from = last.first, by = "month", length.out = 2) [2]
-
-    initial.date <- prev.date
 
+    initial.date <- prev.date
     if (ndays <= 20) {
         vertical.grid.lines <- seq.Date(from = first.date, to = last.date, by = "day")
         tics <- vertical.grid.lines[! (weekdays(vertical.grid.lines) %in% c("Sunday", "Saturday"))]
@@ -640,7 +641,7 @@ series.styles <- function(n.series, col = NULL, lty = NULL, lwd = NULL)
 
     return(list(col = col, lty = lty, lwd = lwd))
 }
-
+
 ## Draw one line per column of series against datetimes, with the date axes
 ## and, for more than one series, a legend.
 draw.dated.series <- function(
@@ -671,7 +672,7 @@ draw.dated.series <- function(
 
     return(invisible(NULL))
 }
-
+
 ## Add the main title and, if given, a subtitle.
 add.plot.titles <- function(main, ylab, subtitle = NULL)
 {
@@ -755,14 +756,13 @@ plot_returns <- function(
     if (show.stats) {
         setup.two.panel.layout(ncol(returns))
     }
-
+
     styles <- series.styles(ncol(returns), col = col, lty = lty, lwd = lwd)
 
     date.axis.params <- get_date_axis_params(
         dates      = rownames(returns),
         start.date = start.date,
         end.date   = end.date)
-
     datetimes <- date.axis.params$datetimes
 
     returns <- rbind(1, returns[date.axis.params$i, , drop = FALSE])
@@ -886,14 +886,13 @@ plot_profit <- function(
     on.exit(par(opar))
 
     setup.two.panel.layout(ncol(profit))
-
+
     styles <- series.styles(ncol(profit), col = col, lty = lty, lwd = lwd)
 
     date.axis.params <- get_date_axis_params(
         dates      = rownames(profit),
         start.date = start.date,
         end.date   = end.date)
-
     datetimes <- date.axis.params$datetimes
 
     profits <- rbind(0, profit[date.axis.params$i, , drop = FALSE])
@@ -902,7 +901,6 @@ plot_profit <- function(
     cp    <- apply(profits, 2, cumsum)
     dd    <- apply(cp, 2, cummax) - cp
     mdd   <- apply(dd, 2, max)
-
     draw.dated.series(
         datetimes        = datetimes,
         series           = cp,
@@ -994,14 +992,13 @@ plot_performance <- function(
     on.exit(par(opar))
 
     setup.two.panel.layout(ncol(profit))
-
+
     styles <- series.styles(ncol(profit), col = col, lty = lty, lwd = lwd)
 
     date.axis.params <- get_date_axis_params(
         dates      = rownames(profit),
         start.date = start.date,
         end.date   = end.date)
-
     datetimes <- date.axis.params$datetimes
 
     returns <- rbind(1, returns[date.axis.params$i, , drop = FALSE])

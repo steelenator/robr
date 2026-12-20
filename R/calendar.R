@@ -61,6 +61,7 @@ calendar_option_expiration_dates <- function(db)
     result <- as.Date(strptime(x = d$Date, format = "%Y-%m-%d"))
     return(result)
 }
+
 #' Trading dates in a date range.
 #'
 #' Every date from \code{start.date} through \code{end.date}, inclusive,
@@ -127,7 +128,7 @@ calendar_is_halfday <- function(db, date)
     d <- DBI::dbGetQuery(db, sql)
     return(nrow(d) > 0)
 }
-
+
 #' @rdname calendar_is
 #' @export
 calendar_is_holiday <- function(db, date)
@@ -144,7 +145,7 @@ calendar_is_holiday <- function(db, date)
     d <- DBI::dbGetQuery(db, sql)
     return(nrow(d) > 0)
 }
-
+
 #' Is a date a Saturday or Sunday?
 #'
 #' @param date A \code{Date} or vector of \code{Date}s, none missing.
@@ -182,7 +183,7 @@ calendar_is_trading_date <- function(db, date)
 
     return(!is.weekend && !is.holiday)
 }
-
+
 #' Trading date before or after a date.
 #'
 #' \code{calendar_prev_trading_date()} returns the latest trading date
@@ -225,7 +226,7 @@ calendar_prev_trading_date <- function(db, date, max.days = 30L)
 
     return(prev.date)
 }
-
+
 #' @rdname calendar_adjacent_trading_date
 #' @export
 calendar_next_trading_date <- function(db, date, max.days = 30L)

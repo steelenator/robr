@@ -60,7 +60,7 @@ nas <- function(x)
 
     return(result)
 }
-
+
 #' Replace missing values with fallbacks.
 #'
 #' Like \code{ifelse(is.na(a), b, a)}, then repeats with each further
@@ -81,7 +81,7 @@ ifna <- function(a, b, ...)
     }
     return(result)
 }
-
+
 #' Replace missing or non-finite values.
 #'
 #' \code{zero_nas()} replaces \code{NA} with 0, \code{zero_nf()}
@@ -124,7 +124,7 @@ zero_nf <- function(x)
 
     return(x)
 }
-
+
 #' @rdname zero_nas
 #' @export
 na_inf <- function(x)
@@ -204,7 +204,7 @@ moving_sum <- function(x, window.size, na.rm = TRUE)
 
     return(result)
 }
-
+
 #' Is every value in each trailing window TRUE?
 #'
 #' Missing values count as \code{FALSE}.  Windows at the start are
@@ -240,7 +240,7 @@ moving_all <- function(x, window.size)
 
     return(result == window.size)
 }
-
+
 #' Rescale values to the range 0 to 1.
 #'
 #' @param x Numeric object.
@@ -272,7 +272,7 @@ scale_zero_to_one <- function(x, na.rm = TRUE)
         return(x)
     }
 }
-
+
 #' Size of an object in megabytes.
 #'
 #' @param x Any object.
@@ -304,7 +304,6 @@ ls_largest <- function(env = parent.frame(), min.size = 1024 ^ 2)
 
     return(sizes)
 }
-
 #' Histogram panel for the diagonal of a pairs plot.
 #'
 #' Used in \code{pairs(...)} plots to draw histograms on the diagonal.
@@ -447,7 +446,7 @@ xdr_file_contents <- function(filename)
     result <- mget(x = what, envir = e)
     return(result)
 }
-
+
 #' Plot the number of stocks in a universe over time.
 #'
 #' @param universe Logical matrix, dates by stocks, with dates as row
@@ -472,7 +471,7 @@ plot_universe_size <- function(universe, main = "Universe Size", ylab = "Number 
 
     title(main = main, ylab = ylab)
 }
-
+
 #' Plot the sizes of several universes over time.
 #'
 #' @param universes List of logical matrices of the same type, shape and
@@ -512,7 +511,7 @@ plot_universes <- function(universes, main = "Universe Sizes", ylab = "Number Of
 
     title(main = main, ylab = ylab)
 }
-
+
 #' Memory information from /proc/meminfo, as a list.
 #'
 #' @return A named list of numbers, one per line of
@@ -536,7 +535,7 @@ gigs_free_memory <- function()
 {
     return(meminfo()$MemFree / 1024 ^ 2)
 }
-
+
 #' Number of cores to use for parallel work.
 #'
 #' Starts from \code{parallel::detectCores()} (1 if that is unknown),
@@ -674,60 +673,6 @@ regularize_list <- function(lis)
     return(result)
 }
 
-#' Turn a list of named lists inside out.
-#'
-#' For example, a list of records becomes a list of fields.
-#'
-#' @param lis List of lists.
-#' @param regularize First call \code{regularize_list()} so every
-#'   element has the same names.
-#'
-#' @return A list with one element per name; \code{NULL} and empty
-#'   values become \code{NA}.
-#' @export
-transpose_list <- function(lis, regularize = TRUE)
-{
-    if (getOption("warn") > 0) {
-        stopifnot(
-            is.list(lis),
-            all(sapply(X = lis, FUN = is.list)),
-
-            is_switch(regularize)
-        )
-    }
-
-    if (length(lis) == 0) {
-        return(lis)
-    }
-
-    if (regularize) {
-        lis <- regularize_list(lis)
-    }
-
-    field.names <- unique(unlist(lapply(X = lis, FUN = names)))
-
-    fields <- lapply(
-        X   = field.names,
-        FUN = function(field.name) {
-            values <- lapply(X = lis, "[[", field.name)
-            j <- which(
-                sapply(
-                    X   = values,
-                    FUN = function(x)
-                        is.null(x) || is.list(x) && length(x) == 0
-                )
-            )
-            is.na(values[j]) <- TRUE
-            result <- unlist(x = values, recursive = FALSE, use.names = FALSE)
-            return(result)
-        }
-    )
-
-    names(fields) <- field.names
-
-    return(fields)
-}
-
 #' Return a function that logs errors and optionally sends an email alert.
 #'
 #' \code{make_error_function} builds a handler for \code{options(error = ...)}
@@ -808,6 +753,60 @@ make_error_function <- function(program.name, args = NULL, is.alert = FALSE, is.
     return(error.function)
 }
 
+#' Turn a list of named lists inside out.
+#'
+#' For example, a list of records becomes a list of fields.
+#'
+#' @param lis List of lists.
+#' @param regularize First call \code{regularize_list()} so every
+#'   element has the same names.
+#'
+#' @return A list with one element per name; \code{NULL} and empty
+#'   values become \code{NA}.
+#' @export
+transpose_list <- function(lis, regularize = TRUE)
+{
+    if (getOption("warn") > 0) {
+        stopifnot(
+            is.list(lis),
+            all(sapply(X = lis, FUN = is.list)),
+
+            is_switch(regularize)
+        )
+    }
+
+    if (length(lis) == 0) {
+        return(lis)
+    }
+
+    if (regularize) {
+        lis <- regularize_list(lis)
+    }
+
+    field.names <- unique(unlist(lapply(X = lis, FUN = names)))
+
+    fields <- lapply(
+        X   = field.names,
+        FUN = function(field.name) {
+            values <- lapply(X = lis, "[[", field.name)
+            j <- which(
+                sapply(
+                    X   = values,
+                    FUN = function(x)
+                        is.null(x) || is.list(x) && length(x) == 0
+                )
+            )
+            is.na(values[j]) <- TRUE
+            result <- unlist(x = values, recursive = FALSE, use.names = FALSE)
+            return(result)
+        }
+    )
+
+    names(fields) <- field.names
+
+    return(fields)
+}
+
 #' Read a secret (API key, token) from a file.
 #'
 #' Returns the first line that is neither blank nor a \code{#} comment,

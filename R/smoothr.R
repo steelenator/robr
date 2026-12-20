@@ -46,7 +46,7 @@ convert_lambda <- function(lambda)
 
     return(result)
 }
-
+
 ## Express lambda as a number of observations.
 #' @rdname convert_lambda
 #' @export
@@ -76,7 +76,7 @@ unconvert_lambda <- function(lambda)
 
     return(result)
 }
-
+
 #' Number of terms holding a given share of exponential weights.
 #'
 #' @param lambda Lambda, as a non-negative fraction or number of
@@ -100,62 +100,6 @@ min_exponential_filter_length <- function(lambda, min.frac = 0.99)
     }
 
     ceiling(log(1 - min.frac) / log(1 - convert_lambda(lambda)))
-}
-
-#' Exponentially decaying weights.
-#'
-#' Weight \code{i} (counting from 0, most recent first) is proportional
-#' to \code{(1 - lambda)^i}.  If \code{abs(lambda)} is at most
-#' \code{lambda.threshold}, or \code{lambda} is infinite, the weights
-#' are uniform.  A negative \code{lambda} gives negative weights.
-#'
-#' @param lambda Lambda, as a fraction or a number of observations (see
-#'   \code{convert_lambda()}).
-#' @param n Number of weights.
-#' @param lambda.threshold Lambda values this close to zero count as
-#'   zero.
-#' @param normalize If \code{TRUE}, divide by the sum of the absolute
-#'   weights.
-#'
-#' @return A numeric vector of \code{n} weights.
-#' @export
-exponential_weights <- function(
-    lambda, n,
-    lambda.threshold = LAMBDA.THRESHOLD,
-    normalize        = TRUE)
-{
-    if (getOption("warn") > 0) {
-        stopifnot(
-            is.numeric(lambda),
-            is.vector(lambda),
-            length(lambda) == 1,
-            ! is.na(lambda),
-            ## Might be infinite so don't use is_scalar(lambda).
-
-            is_positive_int(n),
-
-            is_scalar(lambda.threshold),
-            lambda.threshold >= 0,
-
-            is_switch(normalize)
-        )
-    }
-
-    if (abs(lambda) <= lambda.threshold || is.infinite(lambda)) {
-        weights <- ifelse(lambda < 0, -1, 1) * rep(1 / n, n)
-    } else {
-        lambda <- convert_lambda(lambda)
-
-        i <- seq(from = 0, by = 1, length.out = n)
-
-        weights <- ifelse(lambda < 0, -1, 1) * abs(lambda) * (1 - abs(lambda)) ^ i
-    }
-
-    if (normalize) {
-        weights <- weights / sum(abs(weights))
-    }
-
-    return(weights)
 }
 
 #' Trailing weighted moving average.
@@ -240,6 +184,62 @@ moving_weighted_mean <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.fr
     }
 
     return(result)
+}
+
+#' Exponentially decaying weights.
+#'
+#' Weight \code{i} (counting from 0, most recent first) is proportional
+#' to \code{(1 - lambda)^i}.  If \code{abs(lambda)} is at most
+#' \code{lambda.threshold}, or \code{lambda} is infinite, the weights
+#' are uniform.  A negative \code{lambda} gives negative weights.
+#'
+#' @param lambda Lambda, as a fraction or a number of observations (see
+#'   \code{convert_lambda()}).
+#' @param n Number of weights.
+#' @param lambda.threshold Lambda values this close to zero count as
+#'   zero.
+#' @param normalize If \code{TRUE}, divide by the sum of the absolute
+#'   weights.
+#'
+#' @return A numeric vector of \code{n} weights.
+#' @export
+exponential_weights <- function(
+    lambda, n,
+    lambda.threshold = LAMBDA.THRESHOLD,
+    normalize        = TRUE)
+{
+    if (getOption("warn") > 0) {
+        stopifnot(
+            is.numeric(lambda),
+            is.vector(lambda),
+            length(lambda) == 1,
+            ! is.na(lambda),
+            ## Might be infinite so don't use is_scalar(lambda).
+
+            is_positive_int(n),
+
+            is_scalar(lambda.threshold),
+            lambda.threshold >= 0,
+
+            is_switch(normalize)
+        )
+    }
+
+    if (abs(lambda) <= lambda.threshold || is.infinite(lambda)) {
+        weights <- ifelse(lambda < 0, -1, 1) * rep(1 / n, n)
+    } else {
+        lambda <- convert_lambda(lambda)
+
+        i <- seq(from = 0, by = 1, length.out = n)
+
+        weights <- ifelse(lambda < 0, -1, 1) * abs(lambda) * (1 - abs(lambda)) ^ i
+    }
+
+    if (normalize) {
+        weights <- weights / sum(abs(weights))
+    }
+
+    return(weights)
 }
 
 ## Missing-value coverage of each trailing window, shared by
@@ -365,7 +365,7 @@ moving_weighted_sd <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.frac
     if (all(weights == 0)) {
         return(zeros(x))
     }
-
+
     ## Discard trailing zeros.
     weights <- weights[seq(from = 1, to = max(which(weights != 0)), by = 1)]
 
@@ -393,7 +393,6 @@ moving_weighted_sd <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.frac
 
     return(result)
 }
-
 
 #' Trailing weighted moving Sharpe ratio.
 #'
@@ -458,7 +457,7 @@ moving_weighted_sharpe <- function(
     if (inf.na) {
         x <- na_inf(x)
     }
-
+
     ## x is 1-centered (gross returns).  Transform before handling missing
     ## values, so a missing return stays missing rather than becoming a 0
     ## that log() turns into -Inf (which zeroed the Sharpe for the whole
@@ -520,7 +519,7 @@ weighted_covariance <- function(x, y, w = NULL)
 
     sum(w * (x - weighted.mean(x, w)) * (y - weighted.mean(y, w))) / sum(w)
 }
-
+
 #' @rdname weighted_covariance
 #' @export
 weighted_correlation <- function(x, y, w = NULL)
@@ -544,7 +543,7 @@ weighted_correlation <- function(x, y, w = NULL)
         sqrt(weighted_covariance(x, x, w) *
              weighted_covariance(y, y, w))
 }
-
+
 #' Moving weighted linear models.
 #'
 #' Regress y on x over trailing windows.  Missing values are handled like
@@ -581,6 +580,7 @@ moving_weighted_lm <- function(
     min.frac = 0,
     min.n    = 2)
 {
+
     if (getOption("warn") > 0) {
         stopifnot(
             is.numeric(x),
@@ -638,7 +638,7 @@ moving_weighted_lm <- function(
             err   = result)
         return(result)
     }
-
+
     omit <- is.na(x) | is.na(y)
 
     ## Kept with their missing values for y.hat and err.
