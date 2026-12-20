@@ -61,7 +61,6 @@ calendar_option_expiration_dates <- function(db)
     result <- as.Date(strptime(x = d$Date, format = "%Y-%m-%d"))
     return(result)
 }
-
 #' Trading dates in a date range.
 #'
 #' Every date from \code{start.date} through \code{end.date}, inclusive,

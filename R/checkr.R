@@ -202,7 +202,7 @@ is_between <- function(x, lower.bound, upper.bound)
     if (getOption("warn") > 0) {
         stopifnot(
             is.numeric(x),
-            
+
             is_scalar(lower.bound),
 
             is_scalar(upper.bound),

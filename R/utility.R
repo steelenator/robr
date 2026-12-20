@@ -104,7 +104,7 @@ zero_nas <- function(x)
     if (length(i) > 0) {
         x[i] <- 0
     }
-    
+
     return(x)
 }
 
@@ -340,7 +340,7 @@ ends_with <- function(suffix, x)
     stopifnot(is_string(suffix),
 
               is.character(x))
-    
+
     lengths <- sapply(x, nchar)
 
     endings <- substring(text = x, first = pmax(lengths - nchar(suffix) + 1, 1))
@@ -690,7 +690,7 @@ transpose_list <- function(lis, regularize = TRUE)
     if (getOption("warn") > 0) {
         stopifnot(
             is.list(lis),
-            all(sapply(X = lis, FUN = is.list)), 
+            all(sapply(X = lis, FUN = is.list)),
 
             is_switch(regularize)
         )

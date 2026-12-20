@@ -36,7 +36,7 @@ logr_setlevel <- function(level = NULL)
             is.null(level) || level %in% LOGR_LEVELS
         )
     }
-    
+
     if (is.null(level)) {
         level <- LOGR.DEFAULT.LOG.LEVEL
     }

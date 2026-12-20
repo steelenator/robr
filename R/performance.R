@@ -40,10 +40,9 @@ as_bps <- function(returns)
             is.numeric(returns)
         )
     }
-              
+
     return((returns - 1) * 1e4)
 }
-
 #' Keep the rows of a dated object in a date range.
 #'
 #' Dates come from \code{names(x)} for a vector and \code{rownames(x)}
@@ -212,7 +211,6 @@ annual_return <- function(
 
     return(ar)
 }
-
 #' Annualized standard deviation of returns.
 #'
 #' The standard deviation of the returns (of their logs, if
@@ -585,7 +583,7 @@ get_date_axis_params <- function(dates, start.date = NULL, end.date = NULL)
         abline(v = vertical.grid.lines, lty = "dotted", col = "lightgrey")
         axis.POSIXct(side = 1, at = tics, format = fmt)
         axis(side = 2)
-    }    
+    }
 
     if (start.date < head(use.dates, 1)) {
         augmented.dates <- as.POSIXct(c(start.date, use.dates))
@@ -777,7 +775,6 @@ plot_returns <- function(
         na.rm          = TRUE)
 
     is.na(r[r <= 0]) <- TRUE
-
     draw.dated.series(
         datetimes        = datetimes,
         series           = r,
@@ -1009,7 +1006,6 @@ plot_performance <- function(
 
     returns <- rbind(1, returns[date.axis.params$i, , drop = FALSE])
     profit  <- rbind(0, profit [date.axis.params$i, , drop = FALSE])
-
     pnl  <- apply(profit, 2, sum)
     cp   <- apply(profit, 2, cumsum)
     dd   <- apply(cp, 2, cummax) - cp

@@ -234,11 +234,11 @@ moving_weighted_mean <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.fr
     result <- stats::filter(x = x, filter = weights, method = "convolution", sides = 1)
 
     attributes(result) <- attributes(x)
-    
+
     if (na.rm && any.nax) {
         is.na(result[bad.result]) <- TRUE
     }
-    
+
     return(result)
 }
 
@@ -291,8 +291,12 @@ moving_weighted_moments <- function(x, weights, na.rm, min.frac, min.n)
 
     if (! na.rm || ! any(nax)) {
         result <- list(
-            sx  = moving_weighted_mean(x = x    , weights = weights, na.rm = FALSE, inf.na = FALSE),
-            sxx = moving_weighted_mean(x = x ^ 2, weights = weights, na.rm = FALSE, inf.na = FALSE),
+            sx  = moving_weighted_mean(
+                x = x, weights = weights, na.rm = FALSE, inf.na = FALSE
+            ),
+            sxx = moving_weighted_mean(
+                x = x ^ 2, weights = weights, na.rm = FALSE, inf.na = FALSE
+            ),
             bad = NULL
         )
         return(result)
@@ -389,6 +393,7 @@ moving_weighted_sd <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.frac
 
     return(result)
 }
+
 
 #' Trailing weighted moving Sharpe ratio.
 #'
@@ -504,7 +509,7 @@ weighted_covariance <- function(x, y, w = NULL)
             is.vector(x),
 
             identical_type_shape(y, x),
-            
+
             is.null(w) || identical_type_shape(w, x)
         )
     }
@@ -526,7 +531,7 @@ weighted_correlation <- function(x, y, w = NULL)
             is.vector(x),
 
             identical_type_shape(y, x),
-            
+
             is.null(w) || identical_type_shape(w, x)
         )
     }
@@ -647,7 +652,9 @@ moving_weighted_lm <- function(
         y[omit] <- 0
         seen <- ifelse(omit, 0, 1)
 
-        w <- calc.window.coverage(seen = seen, weights = weights, min.frac = min.frac, min.n = min.n)
+        w <- calc.window.coverage(
+            seen = seen, weights = weights, min.frac = min.frac, min.n = min.n
+        )
 
         observed <- w$observed
         partial  <- w$partial

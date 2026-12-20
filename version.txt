@@ -1,5 +1,9 @@
 ## version.txt
 
+robr-0.0.2.13 2026-12-19
+
+    Fixed printout pagination and wrapped long lines; removed trailing whitespace.
+
 robr-0.0.2.12 2026-12-19
 
     Added roxygen2 documentation for every export and expanded the README.
