@@ -3,12 +3,12 @@
 
 calendar_sql_table <- function(table)
 {
-    sprintf("calendar.%s", table)
+    return(sprintf("calendar.%s", table))
 }
 
 is_weekend_date <- function(date)
 {
-    as.POSIXlt(date, tz = "UTC")$wday %in% c(0L, 6L)
+    return(as.POSIXlt(date, tz = "UTC")$wday %in% c(0L, 6L))
 }
 
 #' Dates listed in the calendar database.
@@ -158,7 +158,7 @@ calendar_is_weekend <- function(date)
         stopifnot(inherits(date, "Date"), length(date) >= 1, all(!is.na(date)))
     }
 
-    is_weekend_date(date)
+    return(is_weekend_date(date))
 }
 
 #' Is a date a trading date?
@@ -226,7 +226,7 @@ calendar_prev_trading_date <- function(db, date, max.days = 30L)
 
     return(prev.date)
 }
-
+
 #' @rdname calendar_adjacent_trading_date
 #' @export
 calendar_next_trading_date <- function(db, date, max.days = 30L)

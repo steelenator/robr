@@ -17,6 +17,8 @@ LOGR_LEVELS <- list("DEBUG" = 1, "INFO" = 2, "WARN" = 3, "ERROR" = 4)
 .onLoad <- function(libname, pkgname)
 {
     logr_setlevel(LOGR.DEFAULT.LOG.LEVEL)
+
+    return(invisible(NULL))
 }
 
 #' Set the logging level.
@@ -41,7 +43,9 @@ logr_setlevel <- function(level = NULL)
         level <- LOGR.DEFAULT.LOG.LEVEL
     }
 
-    options(logr.log.level = level)
+    result <- options(logr.log.level = level)
+
+    return(invisible(result))
 }
 
 #' Write timestamped log messages.
@@ -91,6 +95,8 @@ logr <- function(level, ...)
         datetime.str <- format.POSIXct(Sys.time(), format = "%Y-%m-%d %H:%M:%S")
         cat(sprintf("%s %-5s %s", datetime.str, level, msg), sep = "\n")
     }
+
+    return(invisible(NULL))
 }
 
 #' @rdname logr
@@ -98,6 +104,8 @@ logr <- function(level, ...)
 logr_debug <- function(...)
 {
     logr(level = "DEBUG", ...)
+
+    return(invisible(NULL))
 }
 
 #' @rdname logr
@@ -105,20 +113,26 @@ logr_debug <- function(...)
 logr_info <- function(...)
 {
     logr(level = "INFO", ...)
-}
 
+    return(invisible(NULL))
+}
+
 #' @rdname logr
 #' @export
 logr_warn <- function(...)
 {
     logr(level = "WARN", ...)
+
+    return(invisible(NULL))
 }
-
+
 #' @rdname logr
 #' @export
 logr_error <- function(...)
 {
     logr(level = "ERROR", ...)
+
+    return(invisible(NULL))
 }
 
 #' Log memory in use.

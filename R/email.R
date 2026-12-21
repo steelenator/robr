@@ -16,8 +16,15 @@
 #'
 #' @return The exit status of \code{mailx}: 0 on success.
 #' @export
-email <- function(to, as = NULL, attachment = NULL, bcc = NULL, cc = NULL, from = NULL,
-                  subject = NULL, body = NULL)
+email <- function(
+    to,
+    as         = NULL,
+    attachment = NULL,
+    bcc        = NULL,
+    cc         = NULL,
+    from       = NULL,
+    subject    = NULL,
+    body       = NULL)
 {
     args <- character()
     if (! is.null(as)) {

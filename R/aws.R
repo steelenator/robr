@@ -90,6 +90,7 @@ aws_tagged_name <- function(obj)
 
     return(result)
 }
+
 #' Fetch the current state of an EC2 object.
 #'
 #' Each function describes the object again through the EC2 client and
@@ -125,7 +126,7 @@ aws_update_instance <- function(ec2, instance)
     instance <- instances[[1]]
     return(instance)
 }
-
+
 #' Wait until an EC2 object reaches its ready state.
 #'
 #' \code{aws_wait_for_instance_to_run()} polls the instance every
@@ -174,7 +175,7 @@ aws_wait_for_instance_to_run <- function(ec2, instance, sleep = 5)
 
     return(instance)
 }
-
+
 #' @rdname aws_update
 #' @export
 aws_update_network_interface <- function(ec2, network.interface)
@@ -237,13 +238,14 @@ aws_wait_for_network_interface <- function(ec2, network.interface, sleep = 5)
     }
 
     if (n > 0) {
-        ## One extra because it seems to take a while for the new status to propigate through AWS.
+        ## One extra because it seems to take a while for the new status to
+        ## propagate through AWS.
         Sys.sleep(time = sleep)
     }
 
     return(network.interface)
 }
-
+
 #' @rdname aws_update
 #' @export
 aws_update_volume <- function(ec2, volume)
@@ -294,7 +296,8 @@ aws_wait_for_volume <- function(ec2, volume, sleep = 5)
                 old.state <- new.state
             }
         }
-        ## One extra because it seems to take a while for the new status to propigate through AWS.
+        ## One extra because it seems to take a while for the new status to
+        ## propagate through AWS.
         Sys.sleep(time = sleep)
     }
 
@@ -345,6 +348,8 @@ aws_wait_for_instance_to_ssh <- function(instance, ssh.user = NULL, timeout = 10
             break
         }
     }
+
+    return(invisible(NULL))
 }
 
 #' Instance ID of the EC2 instance this is running on.
@@ -372,8 +377,9 @@ aws_my_iid <- function(use.net = FALSE)
             httr2::req_perform() |>
             httr2::resp_check_status() |>
             httr2::resp_body_string()
-        result <-
-            httr2::request(base_url = "http://169.254.169.254/latest/meta-data/instance-id") |>
+        result <- httr2::request(
+            base_url = "http://169.254.169.254/latest/meta-data/instance-id"
+        ) |>
             httr2::req_headers("X-aws-ec2-metadata-token" = token) |>
             httr2::req_perform() |>
             httr2::resp_check_status() |>

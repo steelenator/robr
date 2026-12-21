@@ -1,5 +1,15 @@
 ## version.txt
 
+robr-0.0.2.15 2026-12-21
+
+    Applied the updated coding conventions: wrapped source lines over 90
+    characters, retuned form feeds to at most 68 lines per column, removed
+    the awk long-line check from printem.sh, added explicit return() to
+    functions that lacked one, put opening braces on their own line, moved
+    comments between a signature and its brace into the body, put each
+    default on its own line in multi-line signatures and calls, and added
+    missing blank lines between function definitions.
+
 robr-0.0.2.14 2026-12-19
 
     Sized printem.sh for US Letter and retuned form feeds for Letter pagination;

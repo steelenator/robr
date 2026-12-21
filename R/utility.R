@@ -162,7 +162,8 @@ timing <- function(expr)
     } else {
         logr_info("%.2f sec", sec)
     }
-    invisible(tmp)
+
+    return(invisible(tmp))
 }
 
 #' Trailing moving sums.
@@ -199,7 +200,8 @@ moving_sum <- function(x, window.size, na.rm = TRUE)
 
     if (n > window.size) {
         affectedIndexes <- seq(from = window.size + 1, to = n, by = 1)
-        result[affectedIndexes] <- result[affectedIndexes] - result[affectedIndexes - window.size]
+        result[affectedIndexes] <-
+            result[affectedIndexes] - result[affectedIndexes - window.size]
     }
 
     return(result)
@@ -235,7 +237,8 @@ moving_all <- function(x, window.size)
 
     if (n > window.size) {
         affectedIndexes <- seq(from = window.size + 1, to = n, by = 1)
-        result[affectedIndexes] <- result[affectedIndexes] - result[affectedIndexes - window.size]
+        result[affectedIndexes] <-
+            result[affectedIndexes] - result[affectedIndexes - window.size]
     }
 
     return(result == window.size)
@@ -304,6 +307,7 @@ ls_largest <- function(env = parent.frame(), min.size = 1024 ^ 2)
 
     return(sizes)
 }
+
 #' Histogram panel for the diagonal of a pairs plot.
 #'
 #' Used in \code{pairs(...)} plots to draw histograms on the diagonal.
@@ -325,8 +329,10 @@ panel_hist <- function(x, ...)
     y <- h$counts
     y <- y / max(y)
     rect(breaks[-nB], 0, breaks[-1], y, col = "light grey", ...)
-}
 
+    return(invisible(NULL))
+}
+
 #' Which strings end with a suffix?
 #'
 #' @param suffix Suffix, as a string.
@@ -356,18 +362,20 @@ ends_with <- function(suffix, x)
 #'   three, such as \code{"1.2e+6"}.
 #' @export
 eng <- function(x, digits = 1)
-    ## Render numeric values in scientific notation with exponents that are multiples of three.
 {
+    ## Render numeric values in scientific notation with exponents that are
+    ## multiples of three.
     exponent <- ifelse(x == 0, 0, trunc(log10(abs(x)))) %/% 3 * 3
     mantissa <- x * 10 ^ -exponent
     mantissa.format <- sprintf("%%.%df", digits)
     string <- paste(sprintf(mantissa.format, mantissa),
                     ifelse(exponent == 0, "",
-                           sprintf("e%s%d", ifelse(exponent < 0, "-", "+"), abs(exponent))),
+                           sprintf("e%s%d", ifelse(exponent < 0, "-", "+"),
+                                   abs(exponent))),
                     sep = "")
     return(string)
 }
-
+
 #' Render numeric values with commas separating thousands.
 #'
 #' \code{integer64} values are converted to double first.
@@ -410,7 +418,8 @@ comma_sep <- function(x, digits = 0)
 #'
 #' @return A character vector.
 #' @export
-capwords <- function(s, strict = FALSE) {
+capwords <- function(s, strict = FALSE)
+{
     cap <- function(s)
     {
         ics <- toupper(substring(s, 1, 1))
@@ -446,7 +455,7 @@ xdr_file_contents <- function(filename)
     result <- mget(x = what, envir = e)
     return(result)
 }
-
+
 #' Plot the number of stocks in a universe over time.
 #'
 #' @param universe Logical matrix, dates by stocks, with dates as row
@@ -456,7 +465,10 @@ xdr_file_contents <- function(filename)
 #'
 #' @return \code{NULL}, invisibly.  Called for the plot.
 #' @export
-plot_universe_size <- function(universe, main = "Universe Size", ylab = "Number Of Stocks")
+plot_universe_size <- function(
+    universe,
+    main = "Universe Size",
+    ylab = "Number Of Stocks")
 {
     stopifnot(is.logical(universe),
               is.matrix(universe))
@@ -470,6 +482,8 @@ plot_universe_size <- function(universe, main = "Universe Size", ylab = "Number 
     date.axis.params$plot.axes()
 
     title(main = main, ylab = ylab)
+
+    return(invisible(NULL))
 }
 
 #' Plot the sizes of several universes over time.
@@ -510,6 +524,8 @@ plot_universes <- function(universes, main = "Universe Sizes", ylab = "Number Of
     }
 
     title(main = main, ylab = ylab)
+
+    return(invisible(NULL))
 }
 
 #' Memory information from /proc/meminfo, as a list.
@@ -583,8 +599,9 @@ mc_cores <- function(max.cores = NULL, gigs.free.memory.per.core = NULL)
 #'
 #' @return A \code{POSIXct} vector, in the local time zone.
 #' @export
-parse_datetime <- function(str) {
-    as.POSIXct(strptime(x = str, format = "%Y-%m-%d %H:%M:%S"))
+parse_datetime <- function(str)
+{
+    return(as.POSIXct(strptime(x = str, format = "%Y-%m-%d %H:%M:%S")))
 }
 
 #' Split a matrix or data frame into a list of columns or rows.
@@ -656,7 +673,8 @@ regularize_list <- function(lis)
 
     result <- lapply(
         X   = lis,
-        FUN = function(entry) {
+        FUN = function(entry)
+        {
             missing.fields.i <- which(is.na(match(uncommon.field.names, names(entry))))
             for (i in missing.fields.i) {
                 name <- uncommon.field.names[i]
@@ -693,8 +711,12 @@ regularize_list <- function(lis)
 #'
 #' @return A function of no parameters.
 #' @export
-make_error_function <- function(program.name, args = NULL, is.alert = FALSE, is.dump = FALSE,
-                                on.error = NULL)
+make_error_function <- function(
+    program.name,
+    args     = NULL,
+    is.alert = FALSE,
+    is.dump  = FALSE,
+    on.error = NULL)
 {
     ## Don't check for warn level because it won't have been set yet.
     stopifnot(
@@ -708,7 +730,7 @@ make_error_function <- function(program.name, args = NULL, is.alert = FALSE, is.
 
         is.null(on.error) || is.function(on.error)
     )
-
+
     error.function <- function()
     {
         subject <- program.name
@@ -752,7 +774,7 @@ make_error_function <- function(program.name, args = NULL, is.alert = FALSE, is.
 
     return(error.function)
 }
-
+
 #' Turn a list of named lists inside out.
 #'
 #' For example, a list of records becomes a list of fields.
@@ -787,7 +809,8 @@ transpose_list <- function(lis, regularize = TRUE)
 
     fields <- lapply(
         X   = field.names,
-        FUN = function(field.name) {
+        FUN = function(field.name)
+        {
             values <- lapply(X = lis, "[[", field.name)
             j <- which(
                 sapply(

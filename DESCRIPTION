@@ -1,6 +1,6 @@
 Package: robr
 Title: Utility Functions
-Version: 0.0.2.14
+Version: 0.0.2.15
 Authors@R: person("Rob", "Steele",
     email = "steelenator@users.noreply.github.com",
     role = c("aut", "cre"))

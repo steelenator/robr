@@ -140,7 +140,7 @@ winsorize <- function(x, n = NULL, p = NULL)
         z[ok] <- pmin(pmax(z[ok], lo), hi)
         return(z)
     }
-
+
     if (is.matrix(x)) {
         result <- t(apply(X = x, MARGIN = 1, FUN = fences))
         if (! is.null(dimnames(x))) {
@@ -207,7 +207,7 @@ uniformize <- function(x, universe = NULL, center = FALSE)
 
     return(result)
 }
-
+
 #' Replace values by normal scores of their ranks within each row.
 #'
 #' @param x Numeric matrix, rows by items.
@@ -217,5 +217,5 @@ uniformize <- function(x, universe = NULL, center = FALSE)
 #' @export
 normalize <- function(x, universe = NULL)
 {
-    stats::qnorm(p = uniformize(x = x, universe = universe))
+    return(stats::qnorm(p = uniformize(x = x, universe = universe)))
 }

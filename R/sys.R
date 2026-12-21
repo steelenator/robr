@@ -44,7 +44,8 @@ sys_lsblk <- function()
 
     aux <- lapply(
         X   = res,
-        FUN = function(x) {
+        FUN = function(x)
+        {
             tmp <- gsub(pattern = line.pattern, replacement = "\\1\t", x = x)
             fields <- as.list(strsplit(x = tmp, split = "\t", fixed = TRUE) [[1]])
             values <- lapply(

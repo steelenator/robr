@@ -24,7 +24,8 @@ robr_textplot <- function(mm, ...)
         adj    = c(0.5, 0.5),
         family = "mono"
     )
-    invisible(NULL)
+
+    return(invisible(NULL))
 }
 
 #' Express 1-centered returns in basis points.
@@ -537,19 +538,23 @@ get_date_axis_params <- function(dates, start.date = NULL, end.date = NULL)
     attributes(ndays) <- NULL
 
     first.monday <- find.first.monday(first.date)
-
+
     this.first <- trunc.Date(first.date, units = "month")
     last.first <- trunc.Date(last.date,  units = "month")
     next.first <- seq.Date(from = last.first, by = "month", length.out = 2) [2]
-
+
     initial.date <- prev.date
     if (ndays <= 20) {
         vertical.grid.lines <- seq.Date(from = first.date, to = last.date, by = "day")
-        tics <- vertical.grid.lines[! (weekdays(vertical.grid.lines) %in% c("Sunday", "Saturday"))]
+        tics <- vertical.grid.lines[
+            ! (weekdays(vertical.grid.lines) %in% c("Sunday", "Saturday"))
+        ]
         fmt <- "%b %d"
     } else if (ndays < 50) {
         vertical.grid.lines <- seq.Date(from = first.monday, to = last.date, by = "week")
-        tics <- vertical.grid.lines[! (weekdays(vertical.grid.lines) %in% c("Sunday", "Saturday"))]
+        tics <- vertical.grid.lines[
+            ! (weekdays(vertical.grid.lines) %in% c("Sunday", "Saturday"))
+        ]
         fmt <- "%b %d"
     } else if (ndays <= 60) {
         vertical.grid.lines <- seq.Date(from = first.monday, to = last.date, by = "week")
@@ -561,7 +566,9 @@ get_date_axis_params <- function(dates, start.date = NULL, end.date = NULL)
         fmt <- "%b"
         initial.date <- this.first
     } else if (ndays < 2 * 365) {
-        vertical.grid.lines <- seq.Date(from = this.first, to = next.first, by = "3 months")
+        vertical.grid.lines <- seq.Date(
+            from = this.first, to = next.first, by = "3 months"
+        )
         tics <- vertical.grid.lines
         fmt <- "%b'%02y"
         initial.date <- this.first
@@ -571,7 +578,9 @@ get_date_axis_params <- function(dates, start.date = NULL, end.date = NULL)
         fmt <- "%Y"
         initial.date <- this.first
     } else {
-        vertical.grid.lines <- seq.Date(from = this.first, to = next.first, by = "5 years")
+        vertical.grid.lines <- seq.Date(
+            from = this.first, to = next.first, by = "5 years"
+        )
         tics <- vertical.grid.lines
         fmt <- "%Y"
         initial.date <- this.first
@@ -585,7 +594,7 @@ get_date_axis_params <- function(dates, start.date = NULL, end.date = NULL)
         axis.POSIXct(side = 1, at = tics, format = fmt)
         axis(side = 2)
     }
-
+
     if (start.date < head(use.dates, 1)) {
         augmented.dates <- as.POSIXct(c(start.date, use.dates))
     } else {
@@ -673,18 +682,6 @@ draw.dated.series <- function(
     return(invisible(NULL))
 }
 
-## Add the main title and, if given, a subtitle.
-add.plot.titles <- function(main, ylab, subtitle = NULL)
-{
-    title(main = main, ylab = ylab)
-
-    if (! is.null(subtitle)) {
-        mtext(subtitle)
-    }
-
-    return(invisible(NULL))
-}
-
 #' Plot cumulative returns with a table of statistics.
 #'
 #' Plots the cumulative return of each column against dates taken from
@@ -752,11 +749,11 @@ plot_returns <- function(
 
     opar <- par(no.readonly = TRUE)
     on.exit(par(opar))
-
+
     if (show.stats) {
         setup.two.panel.layout(ncol(returns))
     }
-
+
     styles <- series.styles(ncol(returns), col = col, lty = lty, lwd = lwd)
 
     date.axis.params <- get_date_axis_params(
@@ -786,7 +783,7 @@ plot_returns <- function(
         na.rm            = TRUE)
 
     add.plot.titles(main = main, ylab = "Return", subtitle = subtitle)
-
+
     if (show.stats) {
         ## Second plot is a table of performance statistics.
         par(mar = c(1, 1, 1, 1) + 0.1)
@@ -828,6 +825,20 @@ plot_returns <- function(
 
         robr_textplot(mm, cex = 1, valign = "bottom", mar = c(0.1, 0.1, 0.1, 0.1))
     }
+
+    return(invisible(NULL))
+}
+
+## Add the main title and, if given, a subtitle.
+add.plot.titles <- function(main, ylab, subtitle = NULL)
+{
+    title(main = main, ylab = ylab)
+
+    if (! is.null(subtitle)) {
+        mtext(subtitle)
+    }
+
+    return(invisible(NULL))
 }
 
 #' Plot cumulative profit with a table of totals.
@@ -921,6 +932,8 @@ plot_profit <- function(
     mm[ , "MDD"]   <- paste("$", comma_sep(mdd), sep = "")
 
     robr_textplot(mm, cex = 1, valign = "bottom", mar = c(0.1, 0.1, 0.1, 0.1))
+
+    return(invisible(NULL))
 }
 
 #' Plot performance from profits and a fixed allocation.
@@ -990,9 +1003,9 @@ plot_performance <- function(
 
     opar <- par(no.readonly = TRUE)
     on.exit(par(opar))
-
-    setup.two.panel.layout(ncol(profit))
 
+    setup.two.panel.layout(ncol(profit))
+
     styles <- series.styles(ncol(profit), col = col, lty = lty, lwd = lwd)
 
     date.axis.params <- get_date_axis_params(
@@ -1048,6 +1061,7 @@ plot_performance <- function(
         log              = "y")
 
     add.plot.titles(main = main, ylab = "Return", subtitle = subtitle)
+
     ## Second plot is a table of performance statistics.
     par(mar = c(1, 1, 1, 1) + 0.1)
 
@@ -1063,4 +1077,6 @@ plot_performance <- function(
     mm[ , "%MDD"]   <- sprintf("%7.2f%%", mdds * 100)
 
     robr_textplot(mm, cex = 1, valign = "bottom", mar = c(0.1, 0.1, 0.1, 0.1))
+
+    return(invisible(NULL))
 }

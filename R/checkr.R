@@ -56,7 +56,7 @@ identical_shape_names <- function(a, b)
 {
     return(identical_shape(a, b) && identical_names(a, b))
 }
-
+
 #' Are all values present and finite?
 #'
 #' @param a Vector, matrix or array.
@@ -68,7 +68,7 @@ is_all_good <- function(a)
 {
     return(all(! is.na(a) & is.finite(a)))
 }
-
+
 #' Are all elements of a vector or list identical?
 #'
 #' @param x Vector or list.
@@ -120,7 +120,7 @@ is_switch <- function(a)
 {
     return(is.logical(a) && length(a) == 1 && ! is.na(a))
 }
-
+
 #' @rdname is_checks
 #' @export
 is_scalar <- function(a)
@@ -142,6 +142,7 @@ is_positive_int <- function(a)
 {
     return(is_int(a) && a > 0)
 }
+
 #' @rdname is_checks
 #' @export
 is_nonnegative_int <- function(a)
@@ -174,9 +175,12 @@ is_dir <- function(a)
 #' @export
 is_date <- function(a)
 {
-    return(is.object(a) && inherits(a, "Date") && length(a) == 1 && ! is.na(a) && is.finite(a))
+    return(
+        is.object(a) && inherits(a, "Date") && length(a) == 1 && ! is.na(a) &&
+            is.finite(a)
+    )
 }
-
+
 #' @rdname is_checks
 #' @export
 is_database <- function(a)

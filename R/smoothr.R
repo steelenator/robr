@@ -99,7 +99,7 @@ min_exponential_filter_length <- function(lambda, min.frac = 0.99)
         )
     }
 
-    ceiling(log(1 - min.frac) / log(1 - convert_lambda(lambda)))
+    return(ceiling(log(1 - min.frac) / log(1 - convert_lambda(lambda))))
 }
 
 #' Trailing weighted moving average.
@@ -146,7 +146,7 @@ moving_weighted_mean <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.fr
     if (all(weights == 0)) {
         return(zeros(x))
     }
-
+
     ## Discard trailing zeros.
     weights <- weights[seq(from = 1, to = max(which(weights != 0)), by = 1)]
 
@@ -185,7 +185,7 @@ moving_weighted_mean <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.fr
 
     return(result)
 }
-
+
 #' Exponentially decaying weights.
 #'
 #' Weight \code{i} (counting from 0, most recent first) is proportional
@@ -256,13 +256,17 @@ calc.window.coverage <- function(seen, weights, min.frac, min.n)
     ## Share of the (signed) weight observed in each window, for
     ## renormalizing, and of abs(weights), for min.frac.
     observed <- moving_weighted_mean(x = seen, weights = weights / sum(weights),
-                                     na.rm = FALSE, inf.na = FALSE)
+                                     na.rm   = FALSE,
+                                     inf.na  = FALSE)
     coverage <- moving_weighted_mean(x = seen, weights = abs(weights) / sum(abs(weights)),
-                                     na.rm = FALSE, inf.na = FALSE)
+                                     na.rm   = FALSE,
+                                     inf.na  = FALSE)
     n.seen   <- moving_weighted_mean(x = seen, weights = rep(1, length(weights)),
-                                     na.rm = FALSE, inf.na = FALSE)
+                                     na.rm   = FALSE,
+                                     inf.na  = FALSE)
     n.missed <- moving_weighted_mean(x = 1 - seen, weights = rep(1, length(weights)),
-                                     na.rm = FALSE, inf.na = FALSE)
+                                     na.rm   = FALSE,
+                                     inf.na  = FALSE)
 
     bad <- is.finite(coverage) & (coverage < min.frac | coverage <= 0 | n.seen < min.n)
 
@@ -305,10 +309,16 @@ moving_weighted_moments <- function(x, weights, na.rm, min.frac, min.n)
     x[nax] <- 0
     seen <- ifelse(nax, 0, 1)
 
-    sx  <- moving_weighted_mean(x = x    , weights = weights, na.rm = FALSE, inf.na = FALSE)
-    sxx <- moving_weighted_mean(x = x ^ 2, weights = weights, na.rm = FALSE, inf.na = FALSE)
+    sx  <- moving_weighted_mean(
+        x = x, weights = weights, na.rm = FALSE, inf.na = FALSE
+    )
+    sxx <- moving_weighted_mean(
+        x = x ^ 2, weights = weights, na.rm = FALSE, inf.na = FALSE
+    )
 
-    w <- calc.window.coverage(seen = seen, weights = weights, min.frac = min.frac, min.n = min.n)
+    w <- calc.window.coverage(
+        seen = seen, weights = weights, min.frac = min.frac, min.n = min.n
+    )
 
     sx[w$partial]  <- sx[w$partial]  / w$observed[w$partial]
     sxx[w$partial] <- sxx[w$partial] / w$observed[w$partial]
@@ -338,7 +348,12 @@ moving_weighted_moments <- function(x, weights, na.rm, min.frac, min.n)
 #' @return An object like \code{x} of trailing weighted standard
 #'   deviations (\code{NA} throughout if fewer than two weights).
 #' @export
-moving_weighted_sd <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.frac = 0.8, min.n = 2)
+moving_weighted_sd <- function(
+    x, weights,
+    na.rm    = TRUE,
+    inf.na   = TRUE,
+    min.frac = 0.8,
+    min.n    = 2)
 {
     if (getOption("warn") > 0) {
         stopifnot(
@@ -414,7 +429,10 @@ moving_weighted_sd <- function(x, weights, na.rm = TRUE, inf.na = TRUE, min.frac
 #' @return An object like \code{x} of trailing Sharpe ratios.
 #' @export
 moving_weighted_sharpe <- function(
-    x, weights, na.rm = TRUE, inf.na = TRUE, min.frac = 0.8,
+    x, weights,
+    na.rm            = TRUE,
+    inf.na           = TRUE,
+    min.frac         = 0.8,
     use.logs         = FALSE,
     periods.per.year = DAYS_PER_YEAR,
     min.n            = 2)
@@ -517,7 +535,10 @@ weighted_covariance <- function(x, y, w = NULL)
         w <- rep(1, length(x))
     }
 
-    sum(w * (x - weighted.mean(x, w)) * (y - weighted.mean(y, w))) / sum(w)
+    result <- sum(w * (x - weighted.mean(x, w)) * (y - weighted.mean(y, w))) /
+        sum(w)
+
+    return(result)
 }
 
 #' @rdname weighted_covariance
@@ -539,11 +560,13 @@ weighted_correlation <- function(x, y, w = NULL)
         w <- rep(1, length(x))
     }
 
-    weighted_covariance(x, y, w) /
+    result <- weighted_covariance(x, y, w) /
         sqrt(weighted_covariance(x, x, w) *
              weighted_covariance(y, y, w))
-}
 
+    return(result)
+}
+
 #' Moving weighted linear models.
 #'
 #' Regress y on x over trailing windows.  Missing values are handled like
@@ -580,7 +603,7 @@ moving_weighted_lm <- function(
     min.frac = 0,
     min.n    = 2)
 {
-
+
     if (getOption("warn") > 0) {
         stopifnot(
             is.numeric(x),
@@ -610,7 +633,7 @@ moving_weighted_lm <- function(
             min.n >= 0
         )
     }
-
+
     ## Discard trailing zeros.
     weights <- weights[seq(from = 1, to = max(which(weights != 0)), by = 1)]
 
